@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ben Simon // Honors Principles of Engineering Portfolio</title>
+
+  <!-- Google Fonts: Inter (Body) & JetBrains Mono (Technical Labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            board: '#0a0f18',
+            panel: '#0e1624',
+            panelLight: '#131d2e',
+            gridLine: '#1d2b40',
+            cadCyan: '#00e5ff',
+            cadAmber: '#ffb300',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Dark CAD drafting-board background with blueprint grid */
+    body {
+      background-color: #0a0f18;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image:
+        linear-gradient(to right, rgba(29, 43, 64, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 43, 64, 0.45) 1px, transparent 1px),
+        radial-gradient(rgba(0, 229, 255, 0.14) 1px, transparent 1px);
+      background-size: 64px 64px, 64px 64px, 16px 16px;
+      background-position: -1px -1px, -1px -1px, 0 0;
+    }
+
+    /* CAD viewport panel with precision corner ticks */
+    .cad-panel {
+      position: relative;
+      background: rgba(14, 22, 36, 0.88);
+      border: 1px solid #1d2b40;
+      backdrop-filter: blur(8px);
+    }
+    .cad-panel::before,
+    .cad-panel::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .cad-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #00e5ff;
+      border-left: 2px solid #00e5ff;
+    }
+    .cad-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid #00e5ff;
+      border-right: 2px solid #00e5ff;
+    }
+
+    /* Amber accent panel for Featured / May Goal highlights */
+    .cad-panel-amber {
+      position: relative;
+      background: rgba(14, 22, 36, 0.92);
+      border: 1px solid rgba(255, 179, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .cad-panel-amber::before,
+    .cad-panel-amber::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .cad-panel-amber::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #ffb300;
+      border-left: 2px solid #ffb300;
+    }
+    .cad-panel-amber::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid #ffb300;
+      border-right: 2px solid #ffb300;
+    }
+
+    /* Subtle fade-in for Case Study tabs */
+    .cs-pane {
+      animation: paneReveal 0.2s ease-out;
+    }
+    @keyframes paneReveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print stylesheet: crisp black-on-white resume with zero ink waste */
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
+      }
+      header,
+      footer,
+      #about,
+      #projects,
+      #case-study,
+      #goals,
+      #toast,
+      .no-print {
+        display: none !important;
+      }
+      main {
+        padding-top: 0 !important;
+      }
+      #resume {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .resume-sheet {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .resume-sheet::before,
+      .resume-sheet::after {
+        display: none !important;
+      }
+      .resume-sheet * {
+        color: #111827 !important;
+        border-color: #cbd5e1 !important;
+        background: transparent !important;
+      }
+      .resume-sheet h3,
+      .resume-sheet h4,
+      .resume-sheet strong {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cadCyan/30 selection:text-white overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- FIXED TOP NAVIGATION BAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-board/90 backdrop-blur-md border-b border-gridLine">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Title -->
+      <a href="#about" class="flex items-center gap-3 group shrink-0">
+        <span class="w-8 h-8 rounded border border-cadCyan/50 bg-cadCyan/10 flex items-center justify-center group-hover:border-cadCyan transition-colors">
+          <svg class="w-4 h-4 text-cadCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+          </svg>
+        </span>
+        <span class="font-mono text-xs sm:text-sm font-semibold tracking-wider text-white">
+          BEN SIMON <span class="text-slate-600">//</span> <span class="text-cadCyan">AVHS '28</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 font-mono text-xs uppercase tracking-widest text-slate-400" aria-label="Primary Navigation">
+        <a href="#about" class="hover:text-cadCyan transition-colors">About</a>
+        <a href="#resume" class="hover:text-cadCyan transition-colors">Resume</a>
+        <a href="#projects" class="hover:text-cadCyan transition-colors">Projects</a>
+        <a href="#case-study" class="hover:text-cadAmber transition-colors">Case Study</a>
+        <a href="#goals" class="hover:text-cadCyan transition-colors">Goals</a>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle navigation menu"
+        class="md:hidden p-2 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan hover:text-cadCyan transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-gridLine bg-board/95">
+      <nav class="px-4 py-3 flex flex-col font-mono text-xs uppercase tracking-widest text-slate-300">
+        <a href="#about" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">01 // About</a>
+        <a href="#resume" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">02 // Resume</a>
+        <a href="#projects" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">03 // Projects</a>
+        <a href="#case-study" class="py-2.5 border-b border-gridLine/60 hover:text-cadAmber">04 // Case Study</a>
+        <a href="#goals" class="py-2.5 hover:text-cadCyan">05 // Goals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-16">
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HOME / ABOUT ME                                            -->
+    <!-- ===================================================================== -->
+    <section id="about" class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden border-b border-gridLine">
+      <!-- Subtle Animated Wireframe Gear-Train Canvas -->
+      <canvas id="hero-gear-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
+      <div class="absolute inset-0 bg-gradient-to-r from-board via-board/85 to-board/40 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left: Intro, Tags & CTAs -->
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-cadCyan/35 bg-cadCyan/10 font-mono text-[11px] uppercase tracking-widest text-cadCyan mb-6">
+              <span>Honors Principles of Engineering (HPOE) Portfolio</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08] mb-3">
+              Ben Simon
+            </h1>
+            <p class="font-mono text-sm sm:text-base text-cadAmber mb-6">
+              Amador Valley High School (AVHS) · Class of 2028
+            </p>
+
+            <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-7">
+              I'm Ben Simon, a Class of 2028 student at Amador Valley High School passionate about <strong class="text-white">Computer-Aided Design (CAD)</strong>, creative problem-solving, and building things that help people. I love spending time outdoors and care deeply about keeping the Earth safe through smart engineering. Whether I'm collaborating on a robotics build or running with my track and cross country team, I bring curiosity, clear communication, and hard work to every project.
+            </p>
+
+            <!-- Strengths & Tags -->
+            <div class="mb-8">
+              <div class="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-2.5">
+                Core Strengths
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">CAD Modeling</span>
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">Generating New Ideas</span>
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">Communication</span>
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">Hard Work</span>
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">Teamwork</span>
+                <span class="px-3 py-1 rounded border border-gridLine bg-panel font-mono text-xs text-slate-200">Hands-On Fabrication</span>
+              </div>
+            </div>
+
+            <!-- Primary CTAs -->
+            <div class="flex flex-wrap items-center gap-4">
+              <a
+                href="#case-study"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded bg-cadAmber text-board font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-amber-400 transition-colors"
+              >
+                <span>View Featured Case Study</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="#projects"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded border border-gridLine bg-panel text-slate-200 font-mono text-xs sm:text-sm font-medium uppercase tracking-wider hover:border-cadCyan hover:text-cadCyan transition-colors"
+              >
+                <span>Explore All Projects</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Avatar / Photo Slot with CAD SVG Fallback -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <figure class="cad-panel rounded-lg p-4 w-full max-w-sm">
+              <!-- IMAGE SLOT: Save your portrait as images/avatar.jpg -->
+              <div class="relative aspect-square rounded border border-gridLine bg-[#080c14] overflow-hidden flex items-center justify-center">
+                <img
+                  src="images/avatar.jpg"
+                  alt="Ben Simon — Amador Valley High School engineering student"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <!-- Clean CAD SVG Fallback -->
+                <div class="hidden w-full h-full items-center justify-center">
+                  <svg viewBox="0 0 320 320" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAD Avatar Fallback for Ben Simon">
+                    <defs>
+                      <pattern id="avGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(0,229,255,0.08)" stroke-width="0.8" />
+                      </pattern>
+                    </defs>
+                    <rect width="320" height="320" fill="url(#avGrid)" />
+                    <circle cx="160" cy="148" r="102" fill="none" stroke="#1d2b40" stroke-width="1" stroke-dasharray="4 4" />
+                    <circle cx="160" cy="148" r="76" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1" />
+                    <line x1="160" y1="24" x2="160" y2="276" stroke="rgba(0,229,255,0.18)" stroke-width="0.8" />
+                    <line x1="34" y1="148" x2="286" y2="148" stroke="rgba(0,229,255,0.18)" stroke-width="0.8" />
+                    <circle cx="160" cy="122" r="36" fill="#0e1624" stroke="#00e5ff" stroke-width="1.8" />
+                    <path d="M88 262 C88 205, 118 176, 160 176 C202 176, 232 205, 232 262" fill="#0e1624" stroke="#00e5ff" stroke-width="1.8" />
+                    <text x="18" y="24" fill="#00e5ff" font-family="JetBrains Mono, monospace" font-size="8.5">ID: BS-2028</text>
+                    <text x="242" y="24" fill="#ffb300" font-family="JetBrains Mono, monospace" font-size="8.5">AVHS</text>
+                    <text x="160" y="298" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">UPLOAD: images/avatar.jpg</text>
+                  </svg>
+                </div>
+              </div>
+              <figcaption class="mt-3 font-mono text-[11px] text-slate-400 leading-snug">
+                Ben Simon — Amador Valley High School engineering student.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: RESUME (READABLE ON PAGE + PRINT-READY PDF)                -->
+    <!-- ===================================================================== -->
+    <section id="resume" class="py-20 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 no-print">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">
+            Section 02 // Curriculum Vitae
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            Resume
+          </h2>
+        </div>
+
+        <!-- Download / Print PDF Controls -->
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-cadCyan text-board font-mono text-xs font-semibold uppercase tracking-wider hover:bg-cyan-300 transition-colors"
+          >
+            <span>Download / Print Resume PDF</span>
+          </button>
+          <!-- FILE SLOT: Place your exported resume.pdf in the same folder as index.html -->
+          <a
+            href="resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-gridLine bg-panel text-slate-200 font-mono text-xs font-medium uppercase tracking-wider hover:border-cadCyan hover:text-cadCyan transition-colors"
+          >
+            <span>Open resume.pdf ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Readable On-Page Resume Sheet (zero phone numbers / zero home addresses) -->
+      <div class="resume-sheet cad-panel rounded-lg p-6 sm:p-10 space-y-8">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-gridLine pb-5">
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white">Ben Simon</h3>
+            <p class="font-mono text-xs text-cadCyan mt-1">
+              Amador Valley High School (AVHS) · Class of 2028
+            </p>
+          </div>
+          <div class="font-mono text-xs text-slate-400 sm:text-right">
+            <!-- SCHOOL EMAIL SLOT: Replace your.school.email@pleasantonusd.net with your real school email -->
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="text-cadCyan hover:underline no-print"
+            >
+              Copy School Email
+            </button>
+            <span class="hidden print:inline">your.school.email@pleasantonusd.net</span>
+            <div class="text-slate-500 mt-0.5">Pleasanton, CA</div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-3">Education</h4>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
+            <strong class="text-white">Amador Valley High School (AVHS)</strong>
+            <span class="font-mono text-xs text-slate-400">Expected Graduation: 2028</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">
+            <strong class="text-white">Relevant Coursework:</strong> Honors Principles of Engineering (HPOE), Introduction to Engineering Design (IED), Physics, AP Calculus BC, AP English Language &amp; Composition.
+          </p>
+        </div>
+
+        <!-- Technical & POE Skills -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-3">Technical &amp; POE Skills</h4>
+          <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-300 leading-relaxed">
+            <div class="p-3.5 rounded border border-gridLine/80 bg-board/50">
+              <strong class="text-white block mb-1">CAD &amp; Design</strong>
+              Computer-Aided Design (CAD) modeling, orthographic sketching, reverse engineering, weighted decision matrices, black-box modeling.
+            </div>
+            <div class="p-3.5 rounded border border-gridLine/80 bg-board/50">
+              <strong class="text-white block mb-1">Fabrication &amp; Hardware</strong>
+              VEX robotics assemblies, mechanical powertrains, tool safety &amp; FabLab clearance, woodworking (Telecaster-style solid-body build in progress).
+            </div>
+            <div class="p-3.5 rounded border border-gridLine/80 bg-board/50">
+              <strong class="text-white block mb-1">Testing &amp; Data Analysis</strong>
+              Controlled multi-trial experiments, efficiency/work/power calculations, standard deviation &amp; data charting, technical documentation.
+            </div>
+            <div class="p-3.5 rounded border border-gridLine/80 bg-board/50">
+              <strong class="text-white block mb-1">Teamwork &amp; Leadership</strong>
+              Collaborative design reviews, clear technical communication, informational interviewing, iterative problem-solving.
+            </div>
+          </div>
+        </div>
+
+        <!-- Activities & Athletics -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-3">Activities &amp; Athletics</h4>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
+            <strong class="text-white">Track &amp; Field and Cross Country Runner — AVHS</strong>
+            <span class="font-mono text-xs text-slate-400">Varsity / Team Member</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed">
+            Demonstrates discipline, endurance, consistency, and team accountability through daily training and competitive meets.
+          </p>
+        </div>
+
+        <!-- Selected Engineering Experience -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-3">Selected Engineering Experience</h4>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
+            <strong class="text-white">Informational Interviews (with Sawyer Willis)</strong>
+            <span class="font-mono text-xs text-slate-400">October 2026</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed">
+            Interviewed CSU Fullerton architectural engineering student &amp; AVHS alum <strong class="text-white">Samuel John Barnes</strong>, Chico State mechanical engineering freshman &amp; AVHS alum <strong class="text-white">Aidan Cochrane</strong>, and retired Senior Civil Engineer &amp; VP <strong class="text-white">Steve Johns</strong> (VanDemark &amp; Lynch, Inc.) — key takeaways emphasized safety, concise communication, strong math/science foundations, and treating AI as a reviewing tool rather than a replacement.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: PROJECTS (8 HPOE PROJECTS GRID)                            -->
+    <!-- ===================================================================== -->
+    <section id="projects" class="py-20 sm:py-24 border-t border-gridLine bg-board/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-12">
+          <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">
+            Section 03 // Semester Builds
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            HPOE Engineering Projects
+          </h2>
+          <p class="text-slate-400 mt-2 max-w-2xl">
+            Every project from this semester in Honors Principles of Engineering (HPOE), plus my upcoming Engineering Studio Minimum Viable Product (MVP) build.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- 1) Winch Retrofit Challenge (FEATURED) -->
+          <article class="cad-panel-amber rounded-lg p-5 flex flex-col justify-between hover:border-cadAmber transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <a href="#case-study" class="px-2.5 py-1 rounded bg-cadAmber/15 border border-cadAmber/60 font-mono text-[10px] font-semibold uppercase tracking-wider text-cadAmber hover:bg-cadAmber/25 transition-colors">
+                  ★ Featured Case Study
+                </a>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-01</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/winch-retrofit.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/winch-retrofit.jpg" alt="VEX winch test rig comparing a bare axle against a 6-inch winding wheel" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadAmber mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/winch-retrofit.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  VEX winch test rig comparing a bare axle against a 6-inch winding wheel over a 0.50 m lift.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Winch Retrofit Challenge</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Worked with Sophie and Sawyer to test whether upgrading a VEX winch from a bare axle to a 6-inch winding wheel improves performance across light and heavy loads. Ran 5 valid trials per condition over a 0.50 m lift and measured lift time, average power, output work, input energy, and efficiency. The larger wheel cut lift times by over 90% and boosted efficiency up to 71.5%.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Data Analysis</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">VEX Robotics</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Power &amp; Efficiency</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Teamwork</span>
+              </div>
+              <div class="pt-3 border-t border-gridLine flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase text-cadAmber">71.5% Peak Efficiency</span>
+                <a href="#case-study" class="font-mono text-xs text-cadAmber hover:underline">Open Case Study →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2) Electric Guitar — Engineering Studio MVP -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-cadAmber/10 border border-cadAmber/40 font-mono text-[10px] uppercase tracking-wider text-cadAmber">
+                  May 2027 Goal
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-02</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/electric-guitar.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/electric-guitar.jpg" alt="Telecaster-style 2-piece solid-body electric guitar concept" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/electric-guitar.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Telecaster-style 2-piece solid-body electric guitar concept in development for May 2027.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Electric Guitar — Engineering Studio MVP</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Selected an electric guitar over a nuclear reactor and VertiGrow system using a weighted decision matrix (65 vs. 57 vs. 47) prioritizing feasibility, educational value, and excitement. Designed a black-box input/output model and chose a Telecaster-style 2-piece solid-body shaped with a jigsaw and router for efficient woodworking and lower cost.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Decision Matrix</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Woodworking</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Black-Box Modeling</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Project Planning</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3) Reverse Engineering: Pneumatic Scissor Lift -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-cadCyan/10 border border-cadCyan/30 font-mono text-[10px] uppercase tracking-wider text-cadCyan">
+                  Unit 1 · Reverse Eng.
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-03</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/scissor-lift.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/scissor-lift.jpg" alt="Disassembled VEX pneumatic scissor-lift cart" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/scissor-lift.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Disassembled VEX pneumatic scissor-lift cart showing structural, movement, and joining hardware.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Reverse Engineering: Pneumatic Scissor Lift</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Collaborated with Sawyer, Zach, and Eyad to perform visual, functional, and structural analyses on a wheeled pneumatic scissor-lift cart (51 cm H × 39 cm L × 24 cm W). Documented how a 550 mL syringe drives two 150 mL syringes to extend the pin-slot scissor linkage, and inventoried all VEX channels, bearings, KEPS nuts, and screws.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Reverse Engineering</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Isometric Sketching</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Structural Analysis</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Documentation</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4) Clorox Engineering Challenge -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                  Design Challenge
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-04</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/clorox-challenge.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/clorox-challenge.jpg" alt="Prototype testing for the Clorox Engineering Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/clorox-challenge.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Prototype testing and final demo preparation for the Clorox Engineering Challenge.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Clorox Engineering Challenge</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Partnered to solve a real-world consumer product engineering prompt from initial assumptions and materials requests through prototyping and iteration. Delivered a live Prototype Demo and a Final Demo Video showcasing our tested design solution.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Prototyping</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Problem Scoping</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Video Documentation</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Teamwork</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5) Silly Walks: Animal Edition -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-cadCyan/10 border border-cadCyan/30 font-mono text-[10px] uppercase tracking-wider text-cadCyan">
+                  Unit 2 · Machine Control
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-05</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/silly-walks.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/silly-walks.jpg" alt="Unit 2 machine control build mimicking animal locomotion" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/silly-walks.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Unit 2 machine control build mimicking animal locomotion.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Silly Walks: Animal Edition</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Designed and built a controlled mechanism inspired by animal movement as part of Unit 2: Machine Control. Focused on translating rotational motion into playful, repeatable walking cycles through hardware tuning and testing.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Machine Control</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Linkages</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Iterative Testing</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Mechanical Design</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6) Top Gear: Tractor Challenge & Video v2 -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                  Unit 1 · Mechanical
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-06</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/top-gear-tractor.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/top-gear-tractor.jpg" alt="Gear-ratio drivetrain built for the Unit 1 Top Gear Tractor Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/top-gear-tractor.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Gear-ratio drivetrain built for the Unit 1 Top Gear Tractor Challenge.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Top Gear: Tractor Challenge &amp; Video v2</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Engineered a gear-driven tractor assembly in Unit 1: Mechanical Design to balance torque and speed under load. Documented design iterations, gear calculations, and test runs in Top Gear Video v2.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Gear Ratios</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Torque</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Mechanical Design</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Video Comm.</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7) Types of Motion: Latch Design Challenge -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                  Unit 1 · Mechanisms
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-07</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/latch-design.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/latch-design.jpg" alt="Mechanical latch mechanism demonstrating motion conversion" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/latch-design.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Mechanical latch mechanism demonstrating motion conversion.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Types of Motion: Latch Design Challenge</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Explored how mechanical systems convert between rotary and linear motion by designing a functional latch mechanism. Practiced sketching, constraint checking, and reliable physical actuation.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Types of Motion</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Mechanism Design</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Sketching</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Prototyping</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8) Engineering Informational Interviews -->
+          <article class="cad-panel rounded-lg p-5 flex flex-col justify-between hover:border-cadCyan/70 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded bg-cadCyan/10 border border-cadCyan/30 font-mono text-[10px] uppercase tracking-wider text-cadCyan">
+                  Career Research
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">PRJ-08</span>
+              </div>
+
+              <!-- IMAGE SLOT: images/interviews.jpg -->
+              <figure class="mb-4">
+                <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                  <img src="images/interviews.jpg" alt="Field research slides summarizing engineering interviews" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
+                    <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                    <span class="font-mono text-[10px] text-slate-500">images/interviews.jpg</span>
+                  </div>
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
+                  Field research slides summarizing interviews with college engineering students and a senior civil engineer.
+                </figcaption>
+              </figure>
+
+              <h3 class="text-lg font-semibold text-white mb-2">Engineering Informational Interviews</h3>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Interviewed AVHS alumni studying engineering at CSU Fullerton and Chico State plus Senior Civil Engineer Steve Johns (with Sawyer Willis). Synthesized advice on engineering safety, clear technical communication, math/science fundamentals, and responsible AI use.
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Communication</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Career Research</span>
+                <span class="px-2 py-0.5 rounded bg-board border border-gridLine font-mono text-[10px] text-slate-300">Presentation Design</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: FEATURED CASE STUDY (5-TAB DRAWING SHEET)                  -->
+    <!-- ===================================================================== -->
+    <section id="case-study" class="py-20 sm:py-24 border-t border-gridLine">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-2">
+              Section 04 // Featured Case Study · DWG-001
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              Winch Retrofit Challenge: Bare Axle vs. 6-Inch Winding Wheel
+            </h2>
+            <p class="text-slate-400 mt-2">
+              Full-depth Honors Principles of Engineering (HPOE) Case Study · Team: Ben Simon, Sophie Lashkarian &amp; Sawyer Willis
+            </p>
+          </div>
+          <div class="font-mono text-xs text-slate-400 border border-gridLine bg-panel px-3 py-2 rounded shrink-0 self-start md:self-auto">
+            LIFT: <span class="text-white">0.50 m</span> | TRIALS: <span class="text-cadCyan">5 / COND.</span>
+          </div>
+        </div>
+
+        <!-- Upcoming May 2027 Case Study Note Banner -->
+        <div class="mb-8 px-4 py-3 rounded border border-cadAmber/40 bg-cadAmber/10 font-mono text-xs text-cadAmber flex items-center gap-2.5">
+          <span aria-hidden="true">→</span>
+          <span>In May 2027, my completed Electric Guitar Engineering Studio build will also be added as a full case study.</span>
+        </div>
+
+        <!-- 5-Tab Drawing Sheet -->
+        <div class="cad-panel rounded-lg overflow-hidden">
+          <div class="flex flex-wrap border-b border-gridLine bg-board/80 font-mono text-xs" role="tablist" aria-label="Case Study Tabs">
+            <button data-cs-tab="challenge" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-cadAmber text-cadAmber bg-cadAmber/10 transition-colors">
+              1. Challenge &amp; Role
+            </button>
+            <button data-cs-tab="concepts" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+              2. Engineering Concepts
+            </button>
+            <button data-cs-tab="evidence" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+              3. Evidence &amp; Results
+            </button>
+            <button data-cs-tab="skills" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+              4. Skills &amp; Tools
+            </button>
+            <button data-cs-tab="impact" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+              5. Impact &amp; Next Time
+            </button>
+          </div>
+
+          <div class="p-6 sm:p-8 lg:p-10">
+            <!-- TAB 1: Challenge & Role -->
+            <div id="cs-challenge" class="cs-pane grid lg:grid-cols-12 gap-8">
+              <div class="lg:col-span-7 space-y-5">
+                <div>
+                  <h3 class="text-xl font-semibold text-white mb-2">The Engineering Question</h3>
+                  <p class="text-sm text-slate-300 leading-relaxed">
+                    Should a company upgrade its winches from a bare axle to a larger 6-inch winding wheel? Our team built a controlled VEX test rig to measure performance differences under both light and heavy loads before making a data-backed recommendation.
+                  </p>
+                </div>
+                <div>
+                  <h4 class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-3">Constraints &amp; Controlled Variables</h4>
+                  <ul class="space-y-2 text-sm text-slate-300">
+                    <li class="flex items-start gap-2.5"><span class="font-mono text-cadAmber">C1:</span><span>Fixed <strong class="text-white">0.50 m</strong> vertical lift distance across every trial.</span></li>
+                    <li class="flex items-start gap-2.5"><span class="font-mono text-cadAmber">C2:</span><span>Same commanded motor speed for both bare axle and 6-inch wheel setups.</span></li>
+                    <li class="flex items-start gap-2.5"><span class="font-mono text-cadAmber">C3:</span><span><strong class="text-white">5 valid trials</strong> completed per condition (light &amp; heavy loads).</span></li>
+                    <li class="flex items-start gap-2.5"><span class="font-mono text-cadAmber">C4:</span><span>Compared lift time, average power, input energy, efficiency, and reliability.</span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="lg:col-span-5">
+                <div class="p-5 rounded border border-cadCyan/30 bg-cadCyan/5 h-full">
+                  <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-3">My Role on the Team</div>
+                  <p class="text-sm text-slate-200 leading-relaxed">
+                    Co-led experimental setup, multi-trial data collection, efficiency analysis, and the final engineering recommendation alongside teammates <strong class="text-white">Sophie Lashkarian</strong> and <strong class="text-white">Sawyer Willis</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: Engineering Concepts -->
+            <div id="cs-concepts" class="cs-pane hidden space-y-6">
+              <div class="grid sm:grid-cols-3 gap-5">
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan mb-1">Formula 01</div>
+                  <h4 class="font-semibold text-white mb-2">Output Work</h4>
+                  <div class="font-mono text-sm text-cadCyan bg-panel px-3 py-2 rounded border border-gridLine">
+                    W<sub>out</sub> = m × g × h
+                  </div>
+                </div>
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan mb-1">Formula 02</div>
+                  <h4 class="font-semibold text-white mb-2">Input Energy</h4>
+                  <div class="font-mono text-sm text-cadCyan bg-panel px-3 py-2 rounded border border-gridLine">
+                    E<sub>in</sub> ≈ P<sub>avg</sub> × t<sub>avg</sub>
+                  </div>
+                </div>
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadAmber mb-1">Formula 03</div>
+                  <h4 class="font-semibold text-white mb-2">Mechanical Efficiency</h4>
+                  <div class="font-mono text-sm text-cadAmber bg-panel px-3 py-2 rounded border border-gridLine">
+                    η = (W<sub>out</sub> / E<sub>in</sub>) × 100
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 rounded border border-gridLine bg-board/60">
+                <div class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-2">Key Engineering Tradeoff</div>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                  A larger winding radius pulls more cord per motor rotation (cutting lift time dramatically) while increasing torque demand on the motor. Over-scaling could risk motor overload or space constraints, so extended reliability testing is essential.
+                </p>
+              </div>
+            </div>
+
+            <!-- TAB 3: Evidence & Results (REAL DATA + INTERACTIVE CHART) -->
+            <div id="cs-evidence" class="cs-pane hidden space-y-8">
+              <!-- Key Highlights Strip -->
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded border border-cadCyan/30 bg-cadCyan/5">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan">Light Load Speedup</div>
+                  <div class="text-2xl font-bold text-white mt-1">~21× Faster</div>
+                  <div class="font-mono text-xs text-slate-400 mt-0.5">63.6 s → 3.0 s</div>
+                </div>
+                <div class="p-4 rounded border border-cadCyan/30 bg-cadCyan/5">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan">Heavy Load Speedup</div>
+                  <div class="text-2xl font-bold text-white mt-1">~17.6× Faster</div>
+                  <div class="font-mono text-xs text-slate-400 mt-0.5">55.0 s → 3.1 s</div>
+                </div>
+                <div class="p-4 rounded border border-cadAmber/40 bg-cadAmber/10">
+                  <div class="font-mono text-[10px] uppercase text-cadAmber">Input Energy Dropped</div>
+                  <div class="text-2xl font-bold text-white mt-1">Up to 76% Less</div>
+                  <div class="font-mono text-xs text-slate-300 mt-0.5">2.48 → 0.834 J (Light) · 8.22 → 1.95 J (Heavy)</div>
+                </div>
+              </div>
+
+              <!-- Interactive Chart Toggle + Canvas -->
+              <div class="p-5 rounded border border-gridLine bg-board/60">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+                      Interactive Results Chart (5 Valid Trials Averaged)
+                    </div>
+                    <h4 id="chart-title" class="text-base font-semibold text-white">Lift Time (seconds) — Lower is Faster</h4>
+                  </div>
+                  <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+                    <button type="button" data-metric="time" class="chart-toggle px-3 py-1.5 rounded bg-cadCyan text-board font-semibold transition-colors">Lift Time (s)</button>
+                    <button type="button" data-metric="efficiency" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Efficiency (%)</button>
+                    <button type="button" data-metric="energy" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Input Energy (J)</button>
+                  </div>
+                </div>
+                <canvas id="winch-chart" class="w-full h-64 block"></canvas>
+              </div>
+
+              <!-- Exact Verified Data Table -->
+              <div class="rounded border border-gridLine overflow-hidden bg-board/60">
+                <div class="px-4 py-2.5 border-b border-gridLine font-mono text-[10px] uppercase tracking-widest text-cadCyan">
+                  Verified Data Summary (5 Valid Trials Averaged per Condition)
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left font-mono text-xs">
+                    <thead class="bg-panel text-slate-400 border-b border-gridLine">
+                      <tr>
+                        <th class="px-4 py-2.5">Condition</th>
+                        <th class="px-4 py-2.5">Mass (kg)</th>
+                        <th class="px-4 py-2.5">Avg Time (s)</th>
+                        <th class="px-4 py-2.5">Avg Power (W)</th>
+                        <th class="px-4 py-2.5">Output Work (J)</th>
+                        <th class="px-4 py-2.5">Input Energy (J)</th>
+                        <th class="px-4 py-2.5">Efficiency</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gridLine text-slate-200">
+                      <tr>
+                        <td class="px-4 py-3">Axle Light</td>
+                        <td class="px-4 py-3">0.095</td>
+                        <td class="px-4 py-3">63.628</td>
+                        <td class="px-4 py-3">0.039</td>
+                        <td class="px-4 py-3">0.4655</td>
+                        <td class="px-4 py-3">2.4815</td>
+                        <td class="px-4 py-3">18.8%</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3">Axle Heavy</td>
+                        <td class="px-4 py-3">0.285</td>
+                        <td class="px-4 py-3">54.955</td>
+                        <td class="px-4 py-3">0.1496</td>
+                        <td class="px-4 py-3">1.3965</td>
+                        <td class="px-4 py-3">8.2212</td>
+                        <td class="px-4 py-3">17.0%</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-cadCyan">Wheel Light</td>
+                        <td class="px-4 py-3">0.293 (setup)</td>
+                        <td class="px-4 py-3 text-cadCyan">3.036</td>
+                        <td class="px-4 py-3">0.2748</td>
+                        <td class="px-4 py-3">0.4655</td>
+                        <td class="px-4 py-3 text-cadCyan">0.8343</td>
+                        <td class="px-4 py-3 text-cadAmber font-semibold">55.8%</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-cadCyan">Wheel Heavy</td>
+                        <td class="px-4 py-3">0.627 (setup)</td>
+                        <td class="px-4 py-3 text-cadCyan">3.132</td>
+                        <td class="px-4 py-3">0.624</td>
+                        <td class="px-4 py-3">1.3965</td>
+                        <td class="px-4 py-3 text-cadCyan">1.9544</td>
+                        <td class="px-4 py-3 text-cadAmber font-semibold">71.5%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Image Slots for Winch Build & Wiring -->
+              <div class="grid md:grid-cols-2 gap-6">
+                <figure class="p-4 rounded border border-gridLine bg-board/60">
+                  <!-- IMAGE SLOT: images/winch-build.jpg -->
+                  <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                    <img src="images/winch-build.jpg" alt="VEX winch physical build photo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="hidden w-full h-full flex-col items-center justify-center text-slate-500 font-mono text-xs">
+                      <span class="text-cadCyan mb-1">[ IMAGE SLOT ]</span>
+                      <span>images/winch-build.jpg</span>
+                    </div>
+                  </div>
+                  <figcaption class="mt-2.5 font-mono text-[11px] text-slate-400">
+                    Physical VEX winch test rig used for 0.50 m vertical lift trials.
+                  </figcaption>
+                </figure>
+
+                <figure class="p-4 rounded border border-gridLine bg-board/60">
+                  <!-- IMAGE SLOT: images/winch-wiring.jpg -->
+                  <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
+                    <img src="images/winch-wiring.jpg" alt="VEX Brain, motor, and bumper switch wiring map" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="hidden w-full h-full flex-col items-center justify-center text-slate-500 font-mono text-xs">
+                      <span class="text-cadAmber mb-1">[ IMAGE SLOT ]</span>
+                      <span>images/winch-wiring.jpg</span>
+                    </div>
+                  </div>
+                  <figcaption class="mt-2.5 font-mono text-[11px] text-slate-400">
+                    VEX Brain, motor, and bumper switch wiring diagram for controlled runs.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- TAB 4: Skills & Tools -->
+            <div id="cs-skills" class="cs-pane hidden">
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan mb-2">Hardware &amp; Controls</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">VEX motor, Brain, and bumper switch hardware integrated into a repeatable vertical lift test rig.</p>
+                </div>
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadCyan mb-2">Experimental Design</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">Controlled variable testing across fixed lift distance and motor speed with 5 valid trials per condition.</p>
+                </div>
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadAmber mb-2">Data Analysis</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">Spreadsheet formulas for averages, standard deviation, output work, input energy, and mechanical efficiency.</p>
+                </div>
+                <div class="p-5 rounded border border-gridLine bg-board/60">
+                  <div class="font-mono text-[10px] uppercase text-cadAmber mb-2">Communication</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">Technical presentation, data visualization, and cost-benefit recommendation backed by real measurements.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: Impact & Next Time -->
+            <div id="cs-impact" class="cs-pane hidden grid md:grid-cols-2 gap-6">
+              <div class="p-5 rounded border border-gridLine bg-board/60 space-y-4">
+                <div>
+                  <div class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-2">Final Recommendation</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">
+                    Upgrade both light and heavy load winches to the larger 6-inch winding wheel based on its dramatic speed advantage (~18–21× faster) and higher mechanical efficiency (55.8% and 71.5%).
+                  </p>
+                </div>
+                <div>
+                  <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">What to Change Next Time</div>
+                  <p class="text-sm text-slate-300 leading-relaxed">
+                    Perform extended cycle/reliability testing to monitor motor wear and verify cost payback across real operating lifespans.
+                  </p>
+                </div>
+              </div>
+
+              <div class="p-5 rounded border border-cadCyan/30 bg-cadCyan/5">
+                <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">How It Shaped My Engineering View</div>
+                <p class="text-sm text-slate-200 leading-relaxed">
+                  Reinforced what our interviewed engineers emphasized—math and physics explain <em>why</em> a design works, and data-backed testing is what turns an idea into a trustworthy recommendation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: GOALS                                                      -->
+    <!-- ===================================================================== -->
+    <section id="goals" class="py-20 sm:py-24 border-t border-gridLine bg-board/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+          <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">
+            Section 05 // Looking Ahead
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            Engineering Goals
+          </h2>
+        </div>
+
+        <!-- 3 Curious Engineering Fields -->
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+          <div class="cad-panel rounded-lg p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-cadCyan mb-2">Field 01</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Mechanical Engineering</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Designing efficient mechanisms, machines, and physical products—building directly on my CAD and fabrication strengths.
+            </p>
+          </div>
+          <div class="cad-panel rounded-lg p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-cadAmber mb-2">Field 02</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Nuclear Engineering</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Exploring clean, high-density energy systems that can power communities while protecting the environment.
+            </p>
+          </div>
+          <div class="cad-panel rounded-lg p-6">
+            <div class="font-mono text-[10px] uppercase tracking-widest text-cadCyan mb-2">Field 03</div>
+            <h3 class="text-lg font-semibold text-white mb-2">Environmental Engineering</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Creating sustainable solutions that keep the Earth safe and preserve the outdoors I love.
+            </p>
+          </div>
+        </div>
+
+        <!-- College Paths + May 2027 Portfolio Goal w/ Weighted Decision Matrix -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 cad-panel rounded-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-3">College &amp; Training Paths</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Interested in pursuing a 4-year engineering degree with hands-on labs, design clubs, and mentorship—building on the advice from AVHS engineering alumni to balance strong math/science fundamentals with real-world projects.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-gridLine font-mono text-[11px] text-slate-500">
+              Honest snapshot as of Fall 2026 — goals will evolve with experience.
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 cad-panel-amber rounded-lg p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-cadAmber/15 border border-cadAmber/40 font-mono text-[10px] uppercase tracking-widest text-cadAmber mb-3">
+              By May 2027 Portfolio Goal
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Telecaster-Style 2-Piece Solid-Body Electric Guitar
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+              Finish and document my <strong class="text-white">Telecaster-style 2-Piece Solid-Body Electric Guitar</strong> for Engineering Studio and promote it to a full Featured Case Study. Below is the real weighted decision matrix from my MVP Spec explaining why the guitar scored highest.
+            </p>
+
+            <!-- Weighted Decision Matrix Mini-Table -->
+            <div class="rounded border border-gridLine overflow-hidden bg-board/80">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left font-mono text-[11px]">
+                  <thead class="bg-panel text-slate-400 border-b border-gridLine">
+                    <tr>
+                      <th class="px-3 py-2">Criterion (Weight)</th>
+                      <th class="px-3 py-2 text-cadAmber">Electric Guitar</th>
+                      <th class="px-3 py-2">Nuclear Reactor</th>
+                      <th class="px-3 py-2">VertiGrow</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gridLine text-slate-300">
+                    <tr>
+                      <td class="px-3 py-2">Feasibility (4)</td>
+                      <td class="px-3 py-2 text-white">12</td>
+                      <td class="px-3 py-2">4</td>
+                      <td class="px-3 py-2">12</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3 py-2">Educational Value (4)</td>
+                      <td class="px-3 py-2 text-white">16</td>
+                      <td class="px-3 py-2">20</td>
+                      <td class="px-3 py-2">12</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3 py-2">Awesomeness (5)</td>
+                      <td class="px-3 py-2 text-white">25</td>
+                      <td class="px-3 py-2">25</td>
+                      <td class="px-3 py-2">5</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3 py-2">Cost (4)</td>
+                      <td class="px-3 py-2 text-white">8</td>
+                      <td class="px-3 py-2">4</td>
+                      <td class="px-3 py-2">8</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3 py-2">Community Impact (2)</td>
+                      <td class="px-3 py-2 text-white">4</td>
+                      <td class="px-3 py-2">4</td>
+                      <td class="px-3 py-2">10</td>
+                    </tr>
+                    <tr class="bg-panel font-semibold">
+                      <td class="px-3 py-2.5 text-white">TOTAL SCORE</td>
+                      <td class="px-3 py-2.5 text-cadAmber">65 ★</td>
+                      <td class="px-3 py-2.5">57</td>
+                      <td class="px-3 py-2.5">47</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-gridLine bg-board py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-400">
+      <div class="text-center sm:text-left">
+        © 2026 Ben Simon · Amador Valley High School (Class of 2028) · Built for Honors Principles of Engineering (HPOE)
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#about" class="hover:text-cadCyan transition-colors">About</a>
+        <a href="#projects" class="hover:text-cadCyan transition-colors">Projects</a>
+        <a href="#case-study" class="hover:text-cadAmber transition-colors">Case Study</a>
+        <a href="#resume" class="hover:text-cadCyan transition-colors">Resume</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded border border-cadCyan/50 bg-panel font-mono text-xs text-white shadow-lg"></div>
+
+  <script>
+    // Mobile Menu Toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // Copy School Email (Replace with your actual school email)
+    const copyBtn = document.getElementById('copy-email-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const email = 'your.school.email@pleasantonusd.net';
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+
+        const toast = document.getElementById('toast');
+        toast.textContent = 'Copied school email placeholder: ' + email;
+        toast.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      });
+    }
+
+    // Case Study 5-Tab Switcher
+    const csTabs = document.querySelectorAll('.cs-tab');
+    const csPanes = document.querySelectorAll('.cs-pane');
+    csTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-cs-tab');
+        csTabs.forEach(b => {
+          b.classList.remove('border-cadAmber', 'text-cadAmber', 'bg-cadAmber/10');
+          b.classList.add('border-transparent', 'text-slate-400');
+        });
+        btn.classList.remove('border-transparent', 'text-slate-400');
+        btn.classList.add('border-cadAmber', 'text-cadAmber', 'bg-cadAmber/10');
+
+        csPanes.forEach(p => p.classList.add('hidden'));
+        const pane = document.getElementById('cs-' + target);
+        if (pane) pane.classList.remove('hidden');
+
+        if (target === 'evidence') renderWinchChart(currentMetric);
+      });
+    });
+
+    // Interactive Winch Retrofit Data Chart (Pure HTML5 Canvas)
+    const winchMetrics = {
+      time: {
+        title: 'Lift Time (seconds) — Lower is Faster',
+        max: 70,
+        unit: 's',
+        color: '#00e5ff',
+        fill: 'rgba(0, 229, 255, 0.28)',
+        values: [63.628, 54.955, 3.036, 3.132],
+      },
+      efficiency: {
+        title: 'Mechanical Efficiency (%) — Higher is Better',
+        max: 80,
+        unit: '%',
+        color: '#ffb300',
+        fill: 'rgba(255, 179, 0, 0.28)',
+        values: [18.8, 17.0, 55.8, 71.5],
+      },
+      energy: {
+        title: 'Input Energy (Joules) — Lower is Better',
+        max: 9,
+        unit: ' J',
+        color: '#00e5ff',
+        fill: 'rgba(0, 229, 255, 0.28)',
+        values: [2.4815, 8.2212, 0.8343, 1.9544],
+      },
+    };
+    const conditions = ['Axle Light', 'Axle Heavy', 'Wheel Light', 'Wheel Heavy'];
+    let currentMetric = 'time';
+
+    function renderWinchChart(metricKey) {
+      const canvas = document.getElementById('winch-chart');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const m = winchMetrics[metricKey];
+      document.getElementById('chart-title').textContent = m.title;
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 24, right: 20, bottom: 38, left: 44 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Horizontal grid lines & Y labels
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const val = (m.max / 4) * (4 - i);
+        const y = pad.top + (plotH / 4) * i;
+        ctx.strokeStyle = '#1d2b40';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(val.toFixed(val >= 10 ? 0 : 1), pad.left - 8, y + 3);
+      }
+
+      // Draw bars
+      const step = plotW / conditions.length;
+      const barW = Math.min(68, step * 0.56);
+
+      conditions.forEach((label, i) => {
+        const val = m.values[i];
+        const barH = (val / m.max) * plotH;
+        const x = pad.left + step * i + (step - barW) / 2;
+        const y = pad.top + plotH - barH;
+
+        ctx.fillStyle = m.fill;
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(x, y, barW, barH);
+        ctx.strokeRect(x, y, barW, barH);
+
+        // Value label above bar
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(val + m.unit, x + barW / 2, y - 7);
+
+        // Condition label below axis
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(label, x + barW / 2, h - 14);
+      });
+    }
+
+    document.querySelectorAll('.chart-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMetric = btn.getAttribute('data-metric');
+        document.querySelectorAll('.chart-toggle').forEach(b => {
+          b.classList.remove('bg-cadCyan', 'text-board', 'font-semibold');
+          b.classList.add('border', 'border-gridLine', 'bg-panel', 'text-slate-300');
+        });
+        btn.classList.remove('border', 'border-gridLine', 'bg-panel', 'text-slate-300');
+        btn.classList.add('bg-cadCyan', 'text-board', 'font-semibold');
+        renderWinchChart(currentMetric);
+      });
+    });
+
+    // Subtle Hero Background: Wireframe CAD Gear-Train
+    const gearCanvas = document.getElementById('hero-gear-canvas');
+    const gCtx = gearCanvas.getContext('2d');
+    let gAngle = 0;
+
+    function resizeHeroCanvas() {
+      const rect = gearCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gearCanvas.width = rect.width * dpr;
+      gearCanvas.height = rect.height * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawWireGear(x, y, r, teeth, rot, color) {
+      gCtx.save();
+      gCtx.translate(x, y);
+      gCtx.rotate(rot);
+      gCtx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a0 = (i / teeth) * Math.PI * 2;
+        const a1 = ((i + 0.25) / teeth) * Math.PI * 2;
+        const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+        const a3 = ((i + 0.75) / teeth) * Math.PI * 2;
+        const rIn = r - 6;
+        const rOut = r + 7;
+        if (i === 0) gCtx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+        gCtx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+        gCtx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+        gCtx.lineTo(Math.cos(a3) * rIn, Math.sin(a3) * rIn);
+      }
+      gCtx.closePath();
+      gCtx.strokeStyle = color;
+      gCtx.lineWidth = 1.1;
+      gCtx.stroke();
+
+      gCtx.beginPath();
+      gCtx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      gCtx.stroke();
+      gCtx.restore();
+    }
+
+    function animateHeroGears() {
+      const rect = gearCanvas.parentElement.getBoundingClientRect();
+      gCtx.clearRect(0, 0, rect.width, rect.height);
+      gAngle += 0.0025;
+
+      const cx = rect.width * 0.78;
+      const cy = rect.height * 0.52;
+      drawWireGear(cx, cy, 122, 20, gAngle, 'rgba(0, 229, 255, 0.22)');
+      drawWireGear(cx - 174, cy - 58, 62, 11, -gAngle * (20 / 11) + 0.16, 'rgba(0, 229, 255, 0.16)');
+      drawWireGear(cx + 122, cy + 122, 48, 8, -gAngle * (20 / 8) + 0.25, 'rgba(255, 179, 0, 0.20)');
+
+      requestAnimationFrame(animateHeroGears);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeHeroCanvas();
+      renderWinchChart(currentMetric);
+    });
+
+    window.addEventListener('load', () => {
+      resizeHeroCanvas();
+      animateHeroGears();
+      renderWinchChart(currentMetric);
+    });
+  </script>
+</body>
+</html>
