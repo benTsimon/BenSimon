@@ -94,6 +94,97 @@
       transform: translate3d(0, 0, 0);
     }
 
+    #projects article.reveal {
+      position: relative;
+    }
+
+    body.motion-ready #projects article.reveal.reveal-from-left {
+      transform: translate3d(-88px, 24px, 0) scale(0.985);
+    }
+
+    body.motion-ready #projects article.reveal.reveal-from-right {
+      transform: translate3d(88px, 24px, 0) scale(0.985);
+    }
+
+    body.motion-ready #projects article.reveal.is-visible {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    body.motion-ready #projects article.reveal.is-visible:hover {
+      transform: translate3d(0, -2px, 0) scale(1);
+    }
+
+    #projects article.reveal::before,
+    #projects article.reveal::after {
+      content: '';
+      position: absolute;
+      top: 1.35rem;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 350ms ease, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    #projects article.reveal::before {
+      width: 3px;
+      height: 2.5rem;
+      background: linear-gradient(#fde047, #c084fc);
+      transform: scaleY(0.2);
+    }
+
+    #projects article.reveal::after {
+      width: 8px;
+      height: 20px;
+      border: 1px solid #fde047;
+      background: #251d35;
+      transform: scaleX(0.2);
+    }
+
+    #projects article.reveal.reveal-from-left::before {
+      left: -1px;
+      transform-origin: top;
+    }
+
+    #projects article.reveal.reveal-from-left::after {
+      left: -8px;
+      border-radius: 5px 0 0 5px;
+      transform-origin: right;
+    }
+
+    #projects article.reveal.reveal-from-right::before {
+      right: -1px;
+      transform-origin: top;
+    }
+
+    #projects article.reveal.reveal-from-right::after {
+      right: -8px;
+      border-radius: 0 5px 5px 0;
+      transform-origin: left;
+    }
+
+    #projects article.reveal.is-visible::before,
+    #projects article.reveal.is-visible::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .runner-sprite {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    #trail-runner.runner-running .runner-sprite {
+      animation: summit-run 1.35s cubic-bezier(0.25, 0.7, 0.25, 1) both;
+    }
+
+    @keyframes summit-run {
+      0% { transform: translate(0, 0) rotate(0); }
+      20% { transform: translate(16px, -4px) rotate(-8deg); }
+      55% { transform: translate(46px, -13px) rotate(5deg); }
+      80% { transform: translate(68px, -17px) rotate(-5deg); }
+      100% { transform: translate(82px, -14px) rotate(0); }
+    }
+
     /* Subtle fade-in for Case Study tabs */
     .cs-pane {
       animation: paneReveal 0.2s ease-out;
@@ -589,23 +680,23 @@
                 <span class="font-mono text-[11px] text-slate-500">PRJ-04</span>
               </div>
 
-              <!-- IMAGE SLOT: images/clorox-challenge.jpg -->
+              <!-- PROJECT PHOTO: images/clorox-challenge.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/clorox-challenge.jpg" alt="Prototype testing for the Clorox Engineering Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/clorox-challenge.jpg" alt="Two whiteboards showing early concept sketches and mechanism studies for the Clorox Engineering Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/clorox-challenge.jpg</span>
                   </div>
                 </div>
                 <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
-                  Prototype testing and final demo preparation for the Clorox Engineering Challenge.
+                  Whiteboard sketches and mechanism studies from the early design process.
                 </figcaption>
               </figure>
 
               <h3 class="text-lg font-semibold text-white mb-2">Clorox Engineering Challenge</h3>
               <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                Partnered to solve a real-world consumer product engineering prompt from initial assumptions and materials requests through prototyping and iteration. Delivered a live Prototype Demo and a Final Demo Video showcasing our tested design solution.
+                I learned to turn a broad product prompt into testable assumptions: sketching options, requesting materials, and using prototype iterations to narrow toward a workable design. Preparing the live demo and final video also taught me to explain the reasoning behind a design, not just its result.
               </p>
             </div>
             <div>
@@ -628,23 +719,23 @@
                 <span class="font-mono text-[11px] text-slate-500">PRJ-05</span>
               </div>
 
-              <!-- IMAGE SLOT: images/silly-walks.jpg -->
+              <!-- PROJECT PHOTO: images/silly-walks.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/silly-walks.jpg" alt="Unit 2 machine control build mimicking animal locomotion" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/silly-walks.jpg" alt="Silly Walks machine parts being shaped during fabrication" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/silly-walks.jpg</span>
                   </div>
                 </div>
                 <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
-                  Unit 2 machine control build mimicking animal locomotion.
+                  Fabrication in progress for the machine-control build.
                 </figcaption>
               </figure>
 
               <h3 class="text-lg font-semibold text-white mb-2">Silly Walks: Animal Edition</h3>
               <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                Designed and built a controlled mechanism inspired by animal movement as part of Unit 2: Machine Control. Focused on translating rotational motion into playful, repeatable walking cycles through hardware tuning and testing.
+                I learned to connect linkage geometry and motor control through repeated test-and-adjust cycles. A motion that looks right on paper still has to work reliably on the physical build, so careful fabrication and tuning mattered as much as the initial idea.
               </p>
             </div>
             <div>
@@ -667,23 +758,23 @@
                 <span class="font-mono text-[11px] text-slate-500">PRJ-06</span>
               </div>
 
-              <!-- IMAGE SLOT: images/top-gear-tractor.jpg -->
+              <!-- PROJECT PHOTO: images/top-gear-tractor.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/top-gear-tractor.jpg" alt="Gear-ratio drivetrain built for the Unit 1 Top Gear Tractor Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/top-gear-tractor.jpg" alt="Small gear-driven tractor prototype on a classroom test floor" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/top-gear-tractor.jpg</span>
                   </div>
                 </div>
                 <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
-                  Gear-ratio drivetrain built for the Unit 1 Top Gear Tractor Challenge.
+                  Prototype prepared for a real test run in the Top Gear Tractor Challenge.
                 </figcaption>
               </figure>
 
               <h3 class="text-lg font-semibold text-white mb-2">Top Gear: Tractor Challenge &amp; Video v2</h3>
               <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                Engineered a gear-driven tractor assembly in Unit 1: Mechanical Design to balance torque and speed under load. Documented design iterations, gear calculations, and test runs in Top Gear Video v2.
+                I learned to treat gear ratios as a trade-off: changing them affects both torque and speed, as well as how the tractor behaves under load. Comparing calculations with test runs showed me why a design needs both analysis and evidence from the physical build.
               </p>
             </div>
             <div>
@@ -706,23 +797,23 @@
                 <span class="font-mono text-[11px] text-slate-500">PRJ-07</span>
               </div>
 
-              <!-- IMAGE SLOT: images/latch-design.jpg -->
+              <!-- PROJECT PHOTO: images/latch-design.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/latch-design.jpg" alt="Mechanical latch mechanism demonstrating motion conversion" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/latch-design.jpg" alt="Latch mechanism prototype assembled from perforated metal links and gears" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/latch-design.jpg</span>
                   </div>
                 </div>
                 <figcaption class="mt-2 font-mono text-[10px] text-slate-400 leading-snug">
-                  Mechanical latch mechanism demonstrating motion conversion.
+                  Physical latch prototype used to explore motion conversion.
                 </figcaption>
               </figure>
 
               <h3 class="text-lg font-semibold text-white mb-2">Types of Motion: Latch Design Challenge</h3>
               <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                Explored how mechanical systems convert between rotary and linear motion by designing a functional latch mechanism. Practiced sketching, constraint checking, and reliable physical actuation.
+                I learned to trace a mechanism's motion from input to output and check each constraint in a physical prototype. Sketching first, then testing the latch, helped me connect the intended movement to reliable actuation.
               </p>
             </div>
             <div>
@@ -1178,6 +1269,19 @@
     </section>
   </main>
 
+  <button id="trail-runner" type="button" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-cadCyan/50 bg-panel/95 px-3 py-2 text-left text-white shadow-lg shadow-black/30 backdrop-blur transition hover:border-cadAmber hover:shadow-cadAmber/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cadAmber" aria-label="Run the little mountain trail animation">
+    <svg viewBox="0 0 120 40" class="h-8 w-24 shrink-0" aria-hidden="true">
+      <path d="M2 34 31 18l16 10L78 7l40 27" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="m75 11 3-4 4 3" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <g class="runner-sprite" fill="none" stroke="#fde047" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+        <circle cx="10" cy="12" r="3" fill="#fde047" stroke="none" />
+        <path d="m10 16-2 7 5 3m-4-9 5 3 4-2m-7 5-5 5m7-3 5 4" />
+      </g>
+    </svg>
+    <span class="font-mono text-[10px] leading-tight"><span class="block text-cadAmber">EASTER EGG</span><span class="runner-action">Run the ridge</span></span>
+  </button>
+  <span id="trail-status" class="sr-only" aria-live="polite"></span>
+
   <!-- ===================================================================== -->
   <!-- FOOTER                                                                -->
   <!-- ===================================================================== -->
@@ -1227,15 +1331,27 @@
         });
       }, { threshold: 0.12 });
 
-      revealTargets.forEach((element, index) => {
+      const projectCards = document.querySelectorAll('#projects article');
+      revealTargets.forEach(element => {
         element.classList.add('reveal');
         if (element.matches('#projects article')) {
-          element.style.transitionDelay = `${(index % 3) * 90}ms`;
+          const projectIndex = Array.from(projectCards).indexOf(element);
+          element.classList.add(projectIndex % 2 === 0 ? 'reveal-from-left' : 'reveal-from-right');
+          element.style.transitionDelay = `${(projectIndex % 3) * 100}ms`;
         }
         revealObserver.observe(element);
       });
       document.body.classList.add('motion-ready');
     }
+
+    const trailRunner = document.getElementById('trail-runner');
+    trailRunner.addEventListener('click', () => {
+      if (trailRunner.classList.contains('runner-running')) return;
+      trailRunner.classList.add('runner-running');
+      trailRunner.querySelector('.runner-action').textContent = 'Summit! Run again';
+      document.getElementById('trail-status').textContent = 'Summit reached. Click again to run the trail again.';
+      window.setTimeout(() => trailRunner.classList.remove('runner-running'), 1400);
+    });
 
     // Copy School Email (Replace with your actual school email)
     const copyBtn = document.getElementById('copy-email-btn');
