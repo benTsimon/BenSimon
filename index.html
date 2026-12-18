@@ -16,24 +16,26 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            board: '#100b1a',
-            panel: '#191426',
-            panelLight: '#251d35',
-            gridLine: '#3b2d53',
-            cadCyan: '#c084fc',
-            cadAmber: '#fde047',
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              board: '#100b1a',
+              panel: '#191426',
+              panelLight: '#251d35',
+              gridLine: '#3b2d53',
+              cadCyan: '#c084fc',
+              cadAmber: '#fde047',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            },
           },
         },
-      },
-    };
+      };
+    }
   </script>
 
   <style>
@@ -257,7 +259,6 @@
       #projects,
       #case-study,
       #goals,
-      #toast,
       .no-print {
         display: none !important;
       }
@@ -326,18 +327,20 @@
       <button
         id="mobile-menu-btn"
         type="button"
-        aria-label="Toggle navigation menu"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
         class="md:hidden p-2 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan hover:text-cadCyan transition-colors"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
     </div>
 
     <!-- Mobile Dropdown Navigation -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-gridLine bg-board/95">
-      <nav class="px-4 py-3 flex flex-col font-mono text-xs uppercase tracking-widest text-slate-300">
+    <div id="mobile-menu" hidden class="hidden md:hidden border-t border-gridLine bg-board/95">
+      <nav class="px-4 py-3 flex flex-col font-mono text-xs uppercase tracking-widest text-slate-300" aria-label="Mobile navigation">
         <a href="#about" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">01 // About</a>
         <a href="#resume" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">02 // Resume</a>
         <a href="#projects" class="py-2.5 border-b border-gridLine/60 hover:text-cadCyan">03 // Projects</a>
@@ -462,24 +465,15 @@
           </h2>
         </div>
 
-        <!-- Download / Print PDF Controls -->
+        <!-- Resume print control -->
         <div class="flex flex-wrap gap-3">
           <button
             type="button"
-            onclick="window.print()"
+            id="print-resume-btn"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-cadCyan text-board font-mono text-xs font-semibold uppercase tracking-wider hover:bg-purple-300 transition-colors"
           >
             <span>Download / Print Resume PDF</span>
           </button>
-          <!-- FILE SLOT: Place your exported resume.pdf in the same folder as index.html -->
-          <a
-            href="resume.pdf"
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded border border-gridLine bg-panel text-slate-200 font-mono text-xs font-medium uppercase tracking-wider hover:border-cadCyan hover:text-cadCyan transition-colors"
-          >
-            <span>Open resume.pdf ↗</span>
-          </a>
         </div>
       </div>
 
@@ -494,15 +488,6 @@
             </p>
           </div>
           <div class="font-mono text-xs text-slate-400 sm:text-right">
-            <!-- SCHOOL EMAIL SLOT: Replace your.school.email@pleasantonusd.net with your real school email -->
-            <button
-              type="button"
-              id="copy-email-btn"
-              class="text-cadCyan hover:underline no-print"
-            >
-              Copy School Email
-            </button>
-            <span class="hidden print:inline">your.school.email@pleasantonusd.net</span>
             <div class="text-slate-500 mt-0.5">Pleasanton, CA</div>
           </div>
         </div>
@@ -599,7 +584,7 @@
               <!-- IMAGE SLOT: images/winch-retrofit.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/winch-retrofit.jpg" alt="Winch retrofit results: 55.8% light-load efficiency, 71.5% heavy-load efficiency, and about 3.1 seconds per lift" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/winch-retrofit.jpg" alt="Winch retrofit results: 55.8% light-load efficiency, 71.5% heavy-load efficiency, and about 3.1 seconds per lift" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadAmber mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/winch-retrofit.jpg</span>
@@ -642,7 +627,7 @@
               <!-- IMAGE SLOT: images/electric-guitar.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/electric-guitar.jpg" alt="Electric guitar MVP signal-flow diagram showing inputs, guitar electronics, and amplified sound" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/electric-guitar.jpg" alt="Electric guitar MVP signal-flow diagram showing inputs, guitar electronics, and amplified sound" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/electric-guitar.jpg</span>
@@ -681,7 +666,7 @@
               <!-- IMAGE SLOT: images/scissor-lift.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/scissor-lift.jpg" alt="Disassembled pneumatic scissor-lift components laid out for structural analysis" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/scissor-lift.jpg" alt="Disassembled pneumatic scissor-lift components laid out for structural analysis" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/scissor-lift.jpg</span>
@@ -720,7 +705,7 @@
               <!-- PROJECT PHOTO: images/clorox-challenge.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/clorox-challenge.jpg" alt="Two whiteboards showing early concept sketches and mechanism studies for the Clorox Engineering Challenge" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/clorox-challenge.jpg" alt="Two whiteboards showing early concept sketches and mechanism studies for the Clorox Engineering Challenge" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/clorox-challenge.jpg</span>
@@ -759,7 +744,7 @@
               <!-- PROJECT PHOTO: images/silly-walks.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/silly-walks.jpg" alt="Silly Walks machine parts being shaped during fabrication" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/silly-walks.jpg" alt="Silly Walks machine parts being shaped during fabrication" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/silly-walks.jpg</span>
@@ -798,7 +783,7 @@
               <!-- PROJECT PHOTO: images/top-gear-tractor.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/top-gear-tractor.jpg" alt="Small gear-driven tractor prototype on a classroom test floor" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/top-gear-tractor.jpg" alt="Small gear-driven tractor prototype on a classroom test floor" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/top-gear-tractor.jpg</span>
@@ -837,7 +822,7 @@
               <!-- PROJECT PHOTO: images/latch-design.jpg -->
               <figure class="mb-4">
                 <div class="aspect-[16/10] rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                  <img src="images/latch-design.jpg" alt="Latch mechanism prototype assembled from perforated metal links and gears" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img src="images/latch-design.jpg" alt="Latch mechanism prototype assembled from perforated metal links and gears" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                   <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center">
                     <span class="font-mono text-xs text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                     <span class="font-mono text-[10px] text-slate-500">images/latch-design.jpg</span>
@@ -922,26 +907,26 @@
         <!-- 5-Tab Drawing Sheet -->
         <div class="cad-panel rounded-lg overflow-hidden">
           <div class="flex flex-wrap border-b border-gridLine bg-board/80 font-mono text-xs" role="tablist" aria-label="Case Study Tabs">
-            <button data-cs-tab="challenge" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-cadAmber text-cadAmber bg-cadAmber/10 transition-colors">
+            <button type="button" id="tab-challenge" role="tab" aria-selected="true" aria-controls="cs-challenge" tabindex="0" data-cs-tab="challenge" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-cadAmber text-cadAmber bg-cadAmber/10 transition-colors">
               1. Challenge &amp; Role
             </button>
-            <button data-cs-tab="concepts" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+            <button type="button" id="tab-concepts" role="tab" aria-selected="false" aria-controls="cs-concepts" tabindex="-1" data-cs-tab="concepts" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
               2. Engineering Concepts
             </button>
-            <button data-cs-tab="evidence" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+            <button type="button" id="tab-evidence" role="tab" aria-selected="false" aria-controls="cs-evidence" tabindex="-1" data-cs-tab="evidence" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
               3. Evidence &amp; Results
             </button>
-            <button data-cs-tab="skills" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+            <button type="button" id="tab-skills" role="tab" aria-selected="false" aria-controls="cs-skills" tabindex="-1" data-cs-tab="skills" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
               4. Skills &amp; Tools
             </button>
-            <button data-cs-tab="impact" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
+            <button type="button" id="tab-impact" role="tab" aria-selected="false" aria-controls="cs-impact" tabindex="-1" data-cs-tab="impact" class="cs-tab px-4 sm:px-5 py-3.5 border-b-2 border-transparent text-slate-400 hover:text-white transition-colors">
               5. Impact &amp; Next Time
             </button>
           </div>
 
           <div class="p-6 sm:p-8 lg:p-10">
             <!-- TAB 1: Challenge & Role -->
-            <div id="cs-challenge" class="cs-pane grid lg:grid-cols-12 gap-8">
+            <div id="cs-challenge" class="cs-pane grid lg:grid-cols-12 gap-8" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0">
               <div class="lg:col-span-7 space-y-5">
                 <div>
                   <h3 class="text-xl font-semibold text-white mb-2">The Engineering Question</h3>
@@ -970,7 +955,7 @@
             </div>
 
             <!-- TAB 2: Engineering Concepts -->
-            <div id="cs-concepts" class="cs-pane hidden space-y-6">
+            <div id="cs-concepts" hidden class="cs-pane hidden space-y-6" role="tabpanel" aria-labelledby="tab-concepts" tabindex="0">
               <div class="grid sm:grid-cols-3 gap-5">
                 <div class="p-5 rounded border border-gridLine bg-board/60">
                   <div class="font-mono text-[10px] uppercase text-cadCyan mb-1">Formula 01</div>
@@ -1004,7 +989,7 @@
             </div>
 
             <!-- TAB 3: Evidence & Results (REAL DATA + INTERACTIVE CHART) -->
-            <div id="cs-evidence" class="cs-pane hidden space-y-8">
+            <div id="cs-evidence" hidden class="cs-pane hidden space-y-8" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0">
               <!-- Key Highlights Strip -->
               <div class="grid sm:grid-cols-3 gap-4">
                 <div class="p-4 rounded border border-cadCyan/30 bg-cadCyan/5">
@@ -1033,13 +1018,15 @@
                     </div>
                     <h4 id="chart-title" class="text-base font-semibold text-white">Lift Time (seconds) — Lower is Faster</h4>
                   </div>
-                  <div class="flex flex-wrap gap-2 font-mono text-[11px]">
-                    <button type="button" data-metric="time" class="chart-toggle px-3 py-1.5 rounded bg-cadCyan text-board font-semibold transition-colors">Lift Time (s)</button>
-                    <button type="button" data-metric="efficiency" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Efficiency (%)</button>
-                    <button type="button" data-metric="energy" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Input Energy (J)</button>
+                  <div class="flex flex-wrap gap-2 font-mono text-[11px]" role="group" aria-label="Chart metric">
+                    <button type="button" data-metric="time" aria-pressed="true" class="chart-toggle px-3 py-1.5 rounded bg-cadCyan text-board font-semibold transition-colors">Lift Time (s)</button>
+                    <button type="button" data-metric="efficiency" aria-pressed="false" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Efficiency (%)</button>
+                    <button type="button" data-metric="energy" aria-pressed="false" class="chart-toggle px-3 py-1.5 rounded border border-gridLine bg-panel text-slate-300 hover:border-cadCyan transition-colors">Input Energy (J)</button>
                   </div>
                 </div>
-                <canvas id="winch-chart" class="w-full h-64 block"></canvas>
+                <canvas id="winch-chart" class="w-full h-64 block" role="img" aria-label="Winch lift time chart. Axle Light: 63.628 seconds; Axle Heavy: 54.955 seconds; Wheel Light: 3.036 seconds; Wheel Heavy: 3.132 seconds.">
+                  Winch results are also available in the verified data table below.
+                </canvas>
               </div>
 
               <!-- Exact Verified Data Table -->
@@ -1106,7 +1093,7 @@
               <div class="grid md:grid-cols-2 gap-6">
                 <figure class="p-4 rounded border border-gridLine bg-board/60">
                   <div class="aspect-video rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                    <img src="images/winch-lift-time.jpg" alt="Winch presentation chart comparing axle and winding-wheel lift times for light and heavy loads" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <img src="images/winch-lift-time.jpg" alt="Winch presentation chart comparing axle and winding-wheel lift times for light and heavy loads" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                     <div class="hidden w-full h-full flex-col items-center justify-center text-slate-500 font-mono text-xs">
                       <span class="text-cadCyan mb-1">[ IMAGE SLOT ]</span>
                       <span>images/winch-lift-time.jpg</span>
@@ -1119,7 +1106,7 @@
 
                 <figure class="p-4 rounded border border-gridLine bg-board/60">
                   <div class="aspect-video rounded border border-gridLine bg-[#080c14] overflow-hidden">
-                    <img src="images/winch-efficiency.jpg" alt="Winch presentation chart comparing efficiency for axle and winding-wheel configurations" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <img src="images/winch-efficiency.jpg" alt="Winch presentation chart comparing efficiency for axle and winding-wheel configurations" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                     <div class="hidden w-full h-full flex-col items-center justify-center text-slate-500 font-mono text-xs">
                       <span class="text-cadAmber mb-1">[ IMAGE SLOT ]</span>
                       <span>images/winch-efficiency.jpg</span>
@@ -1133,7 +1120,7 @@
             </div>
 
             <!-- TAB 4: Skills & Tools -->
-            <div id="cs-skills" class="cs-pane hidden">
+            <div id="cs-skills" hidden class="cs-pane hidden" role="tabpanel" aria-labelledby="tab-skills" tabindex="0">
               <div class="grid sm:grid-cols-2 gap-5">
                 <div class="p-5 rounded border border-gridLine bg-board/60">
                   <div class="font-mono text-[10px] uppercase text-cadCyan mb-2">Hardware &amp; Controls</div>
@@ -1155,7 +1142,7 @@
             </div>
 
             <!-- TAB 5: Impact & Next Time -->
-            <div id="cs-impact" class="cs-pane hidden grid md:grid-cols-2 gap-6">
+            <div id="cs-impact" hidden class="cs-pane hidden grid md:grid-cols-2 gap-6" role="tabpanel" aria-labelledby="tab-impact" tabindex="0">
               <div class="p-5 rounded border border-gridLine bg-board/60 space-y-4">
                 <div>
                   <div class="font-mono text-xs uppercase tracking-widest text-cadAmber mb-2">Final Recommendation</div>
@@ -1349,15 +1336,57 @@
     </div>
   </footer>
 
-  <!-- Toast Feedback -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded border border-cadCyan/50 bg-panel font-mono text-xs text-white shadow-lg"></div>
+  <div id="editor-password-dialog" hidden class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4" aria-hidden="true">
+    <div class="w-full max-w-sm rounded-lg border border-cadAmber/60 bg-panel p-6 text-white shadow-2xl shadow-black/50" role="dialog" aria-modal="true" aria-labelledby="editor-password-title" aria-describedby="editor-password-description">
+      <h2 id="editor-password-title" class="font-mono text-lg font-semibold text-cadAmber">Password required</h2>
+      <p id="editor-password-description" class="mt-2 text-sm leading-relaxed text-slate-300">Enter the page editor password to continue.</p>
+      <form id="editor-password-form" class="mt-4">
+        <label for="editor-password" class="block font-mono text-xs text-slate-300">Password</label>
+        <input id="editor-password" name="password" type="password" autocomplete="current-password" required class="mt-1.5 w-full rounded border border-gridLine bg-board px-3 py-2 text-sm text-white focus:border-cadAmber focus:outline-none focus:ring-1 focus:ring-cadAmber" />
+        <p id="editor-password-error" hidden class="mt-2 hidden text-sm text-red-300" role="alert"></p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" id="editor-password-cancel" class="rounded border border-gridLine px-3 py-2 font-mono text-xs text-slate-200 hover:border-cadCyan">Cancel</button>
+          <button type="submit" class="rounded bg-cadAmber px-3 py-2 font-mono text-xs font-semibold text-board hover:bg-yellow-300">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     // Mobile Menu Toggle
     const menuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+    const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+    const setMobileMenuOpen = (isOpen, restoreFocus = false) => {
+      mobileMenu.hidden = !isOpen;
+      mobileMenu.classList.toggle('hidden', !isOpen);
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+      menuBtn.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+      if (isOpen) mobileMenuLinks[0].focus();
+      else if (restoreFocus) menuBtn.focus();
+    };
+
+    menuBtn.addEventListener('click', () => {
+      setMobileMenuOpen(menuBtn.getAttribute('aria-expanded') !== 'true');
+    });
+    mobileMenuLinks.forEach(link => link.addEventListener('click', () => setMobileMenuOpen(false)));
+    document.addEventListener('click', event => {
+      if (
+        menuBtn.getAttribute('aria-expanded') === 'true' &&
+        !menuBtn.contains(event.target) &&
+        !mobileMenu.contains(event.target)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+        setMobileMenuOpen(false, true);
+      }
+    });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', event => {
+      if (event.matches) setMobileMenuOpen(false);
+    });
 
     document.querySelectorAll('figure img:not([src="images/avatar.jpg"])').forEach(image => {
       const showImageGuide = () => {
@@ -1409,7 +1438,36 @@
     });
 
     const goalsEditorTrigger = document.getElementById('goals-editor-trigger');
+    const passwordDialog = document.getElementById('editor-password-dialog');
+    const passwordForm = document.getElementById('editor-password-form');
+    const passwordInput = document.getElementById('editor-password');
+    const passwordError = document.getElementById('editor-password-error');
+    const passwordCancel = document.getElementById('editor-password-cancel');
+    const editorPasswordHash = '240f11f3382c58009e44d95e97b5be4ba502ac25908d3259df770df2c073e4b0';
     let textEditorToolbar;
+
+    document.getElementById('print-resume-btn').addEventListener('click', () => window.print());
+
+    const closePasswordDialog = () => {
+      passwordDialog.hidden = true;
+      passwordDialog.classList.add('hidden');
+      passwordDialog.classList.remove('flex');
+      passwordDialog.setAttribute('aria-hidden', 'true');
+      passwordInput.value = '';
+      goalsEditorTrigger.focus();
+    };
+
+    const requestEditorPassword = () => {
+      if (textEditorToolbar) return;
+      passwordError.textContent = '';
+      passwordError.hidden = true;
+      passwordError.classList.add('hidden');
+      passwordDialog.hidden = false;
+      passwordDialog.classList.remove('hidden');
+      passwordDialog.classList.add('flex');
+      passwordDialog.setAttribute('aria-hidden', 'false');
+      passwordInput.focus();
+    };
 
     const finishTextEditing = () => {
       document.body.classList.remove('text-editing');
@@ -1420,6 +1478,7 @@
       });
       textEditorToolbar?.remove();
       textEditorToolbar = null;
+      goalsEditorTrigger.focus();
     };
 
     const downloadEditedPage = () => {
@@ -1451,7 +1510,7 @@
       const textBlockSelector = 'h1, h2, h3, h4, h5, h6, p, li, figcaption, td, th, dt, dd, a, button, span, div.font-mono';
       const textBlocks = document.querySelectorAll(`header ${textBlockSelector}, main ${textBlockSelector}, footer ${textBlockSelector}`);
       textBlocks.forEach(element => {
-        if (!element.textContent.trim() || element.closest('#trail-runner, #toast, #goals-editor-toolbar, svg')) return;
+        if (!element.textContent.trim() || element.closest('#trail-runner, #goals-editor-toolbar, svg')) return;
         if (element.parentElement?.closest(textBlockSelector)) return;
         element.setAttribute('contenteditable', 'true');
         element.setAttribute('data-site-text-editable', 'true');
@@ -1479,13 +1538,58 @@
       document.body.classList.add('text-editing');
     };
 
+    passwordForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      passwordError.textContent = '';
+      passwordError.hidden = true;
+      passwordError.classList.add('hidden');
+
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(passwordInput.value));
+        const digestHex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        if (digestHex !== editorPasswordHash) {
+          passwordError.textContent = 'That password is not correct. Please try again.';
+          passwordError.hidden = false;
+          passwordError.classList.remove('hidden');
+          passwordInput.select();
+          return;
+        }
+      } catch {
+        passwordError.textContent = 'Password verification is unavailable in this browser. Open the page over HTTPS and try again.';
+        passwordError.hidden = false;
+        passwordError.classList.remove('hidden');
+        return;
+      }
+
+      closePasswordDialog();
+      startTextEditing();
+    });
+    passwordCancel.addEventListener('click', closePasswordDialog);
+    passwordDialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePasswordDialog();
+      } else if (event.key === 'Tab') {
+        const focusableElements = passwordDialog.querySelectorAll('input, button');
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+      }
+    });
+
     goalsEditorTrigger.addEventListener('click', event => {
-      if (event.detail === 3) startTextEditing();
+      if (event.detail === 3) requestEditorPassword();
     });
     goalsEditorTrigger.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        startTextEditing();
+        requestEditorPassword();
       }
     });
     document.addEventListener('click', event => {
@@ -1494,44 +1598,47 @@
       if (event.target.closest('a, button')) event.preventDefault();
     }, true);
 
-    // Copy School Email (Replace with your actual school email)
-    const copyBtn = document.getElementById('copy-email-btn');
-    if (copyBtn) {
-      copyBtn.addEventListener('click', () => {
-        const email = 'your.school.email@pleasantonusd.net';
-        const ta = document.createElement('textarea');
-        ta.value = email;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-
-        const toast = document.getElementById('toast');
-        toast.textContent = 'Copied school email placeholder: ' + email;
-        toast.classList.remove('hidden');
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-      });
-    }
-
     // Case Study 5-Tab Switcher
     const csTabs = document.querySelectorAll('.cs-tab');
     const csPanes = document.querySelectorAll('.cs-pane');
+    const activateCaseStudyTab = btn => {
+      const target = btn.dataset.csTab;
+      const pane = document.getElementById(`cs-${target}`);
+      if (!pane) return;
+
+      csTabs.forEach(tab => {
+        const isSelected = tab === btn;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        tab.classList.toggle('border-cadAmber', isSelected);
+        tab.classList.toggle('text-cadAmber', isSelected);
+        tab.classList.toggle('bg-cadAmber/10', isSelected);
+        tab.classList.toggle('border-transparent', !isSelected);
+        tab.classList.toggle('text-slate-400', !isSelected);
+      });
+      csPanes.forEach(tabPane => {
+        const isHidden = tabPane !== pane;
+        tabPane.hidden = isHidden;
+        tabPane.classList.toggle('hidden', isHidden);
+      });
+
+      if (target === 'evidence') renderWinchChart(currentMetric);
+    };
+
     csTabs.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-cs-tab');
-        csTabs.forEach(b => {
-          b.classList.remove('border-cadAmber', 'text-cadAmber', 'bg-cadAmber/10');
-          b.classList.add('border-transparent', 'text-slate-400');
-        });
-        btn.classList.remove('border-transparent', 'text-slate-400');
-        btn.classList.add('border-cadAmber', 'text-cadAmber', 'bg-cadAmber/10');
+      btn.addEventListener('click', () => activateCaseStudyTab(btn));
+      btn.addEventListener('keydown', event => {
+        const tabIndex = Array.from(csTabs).indexOf(btn);
+        let nextIndex;
+        if (event.key === 'ArrowRight') nextIndex = (tabIndex + 1) % csTabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (tabIndex - 1 + csTabs.length) % csTabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = csTabs.length - 1;
+        else return;
 
-        csPanes.forEach(p => p.classList.add('hidden'));
-        const pane = document.getElementById('cs-' + target);
-        if (pane) pane.classList.remove('hidden');
-
-        if (target === 'evidence') renderWinchChart(currentMetric);
+        event.preventDefault();
+        csTabs[nextIndex].focus();
+        activateCaseStudyTab(csTabs[nextIndex]);
       });
     });
 
@@ -1575,10 +1682,13 @@
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
       const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const m = winchMetrics[metricKey];
       document.getElementById('chart-title').textContent = m.title;
+      canvas.setAttribute('aria-label', `${m.title}. ${conditions.map((condition, index) => `${condition}: ${m.values[index]}${m.unit}`).join('; ')}.`);
 
       const w = rect.width;
       const h = rect.height;
@@ -1636,6 +1746,7 @@
       btn.addEventListener('click', () => {
         currentMetric = btn.getAttribute('data-metric');
         document.querySelectorAll('.chart-toggle').forEach(b => {
+          b.setAttribute('aria-pressed', String(b === btn));
           b.classList.remove('bg-cadCyan', 'text-board', 'font-semibold');
           b.classList.add('border', 'border-gridLine', 'bg-panel', 'text-slate-300');
         });
