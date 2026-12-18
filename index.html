@@ -1352,6 +1352,22 @@
     </div>
   </div>
 
+  <div id="github-save-dialog" hidden class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4" aria-hidden="true">
+    <div class="w-full max-w-md rounded-lg border border-cadAmber/60 bg-panel p-6 text-white shadow-2xl shadow-black/50" role="dialog" aria-modal="true" aria-labelledby="github-save-title" aria-describedby="github-save-description">
+      <h2 id="github-save-title" class="font-mono text-lg font-semibold text-cadAmber">Save to GitHub</h2>
+      <p id="github-save-description" class="mt-2 text-sm leading-relaxed text-slate-300">Enter a fine-grained personal access token limited to the BenSimon repository with Contents read and write permission. The token is sent directly to GitHub and is not stored. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-cadCyan underline">Create a token</a>.</p>
+      <form id="github-save-form" class="mt-4">
+        <label for="github-save-token" class="block font-mono text-xs text-slate-300">GitHub token</label>
+        <input id="github-save-token" name="token" type="password" autocomplete="off" spellcheck="false" required class="mt-1.5 w-full rounded border border-gridLine bg-board px-3 py-2 text-sm text-white focus:border-cadAmber focus:outline-none focus:ring-1 focus:ring-cadAmber" />
+        <p id="github-save-error" hidden class="mt-2 hidden text-sm text-red-300" role="alert"></p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" id="github-save-cancel" class="rounded border border-gridLine px-3 py-2 font-mono text-xs text-slate-200 hover:border-cadCyan">Cancel</button>
+          <button type="submit" id="github-save-submit" class="rounded bg-cadAmber px-3 py-2 font-mono text-xs font-semibold text-board hover:bg-yellow-300">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // Mobile Menu Toggle
     const menuBtn = document.getElementById('mobile-menu-btn');
@@ -1443,6 +1459,12 @@
     const passwordInput = document.getElementById('editor-password');
     const passwordError = document.getElementById('editor-password-error');
     const passwordCancel = document.getElementById('editor-password-cancel');
+    const githubSaveDialog = document.getElementById('github-save-dialog');
+    const githubSaveForm = document.getElementById('github-save-form');
+    const githubSaveToken = document.getElementById('github-save-token');
+    const githubSaveError = document.getElementById('github-save-error');
+    const githubSaveCancel = document.getElementById('github-save-cancel');
+    const githubSaveSubmit = document.getElementById('github-save-submit');
     const editorPasswordHash = '240f11f3382c58009e44d95e97b5be4ba502ac25908d3259df770df2c073e4b0';
     let textEditorToolbar;
 
@@ -1481,7 +1503,22 @@
       goalsEditorTrigger.focus();
     };
 
-    const downloadEditedPage = () => {
+    const setGitHubSaveDialogOpen = isOpen => {
+      githubSaveDialog.hidden = !isOpen;
+      githubSaveDialog.classList.toggle('hidden', !isOpen);
+      githubSaveDialog.classList.toggle('flex', isOpen);
+      githubSaveDialog.setAttribute('aria-hidden', String(!isOpen));
+      githubSaveError.textContent = '';
+      githubSaveError.hidden = true;
+      githubSaveError.classList.add('hidden');
+      if (isOpen) githubSaveToken.focus();
+      else {
+        githubSaveToken.value = '';
+        goalsEditorTrigger.focus();
+      }
+    };
+
+    const createEditedPageHtml = () => {
       const exportedPage = document.documentElement.cloneNode(true);
       exportedPage.querySelector('body').classList.remove('text-editing');
       exportedPage.querySelectorAll('[data-site-text-editable="true"]').forEach(element => {
@@ -1491,7 +1528,19 @@
       });
       exportedPage.querySelector('#goals-editor-toolbar')?.remove();
 
-      const html = `<!DOCTYPE html>\n${exportedPage.outerHTML}`;
+      const saveDialog = exportedPage.querySelector('#github-save-dialog');
+      saveDialog.hidden = true;
+      saveDialog.classList.add('hidden');
+      saveDialog.classList.remove('flex');
+      saveDialog.setAttribute('aria-hidden', 'true');
+      const saveToken = saveDialog.querySelector('#github-save-token');
+      if (saveToken) saveToken.value = '';
+
+      return `<!DOCTYPE html>\n${exportedPage.outerHTML}`;
+    };
+
+    const downloadEditedPage = () => {
+      const html = createEditedPageHtml();
       const file = new Blob([html], { type: 'text/html;charset=utf-8' });
       const downloadUrl = URL.createObjectURL(file);
       const downloadLink = document.createElement('a');
@@ -1503,6 +1552,83 @@
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       finishTextEditing();
     };
+
+    const encodeUtf8AsBase64 = text => {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      return btoa(binary);
+    };
+
+    const saveEditedPageToGitHub = async (token, html) => {
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      const repositoryResponse = await fetch('https://api.github.com/repos/benTsimon/BenSimon', { headers });
+      const repository = await repositoryResponse.json();
+      if (!repositoryResponse.ok) {
+        throw new Error(repository.message || `GitHub returned ${repositoryResponse.status}.`);
+      }
+
+      const branch = repository.default_branch;
+      const contentsUrl = `https://api.github.com/repos/benTsimon/BenSimon/contents/index.html?ref=${encodeURIComponent(branch)}`;
+      const contentsResponse = await fetch(contentsUrl, { headers });
+      const currentFile = await contentsResponse.json();
+      if (!contentsResponse.ok) {
+        throw new Error(currentFile.message || `GitHub returned ${contentsResponse.status}.`);
+      }
+
+      const updateResponse = await fetch('https://api.github.com/repos/benTsimon/BenSimon/contents/index.html', {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'Update portfolio text from site editor',
+          content: encodeUtf8AsBase64(html),
+          sha: currentFile.sha,
+          branch
+        })
+      });
+      const update = await updateResponse.json();
+      if (!updateResponse.ok) {
+        throw new Error(update.message || `GitHub returned ${updateResponse.status}.`);
+      }
+      return { branch };
+    };
+
+    githubSaveCancel.addEventListener('click', () => setGitHubSaveDialogOpen(false));
+    githubSaveForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const token = githubSaveToken.value.trim();
+      githubSaveToken.value = '';
+      const html = createEditedPageHtml();
+      githubSaveSubmit.disabled = true;
+      githubSaveSubmit.textContent = 'Saving...';
+      githubSaveError.textContent = '';
+      githubSaveError.hidden = true;
+      githubSaveError.classList.add('hidden');
+
+      try {
+        const result = await saveEditedPageToGitHub(token, html);
+        setGitHubSaveDialogOpen(false);
+        const status = textEditorToolbar?.querySelector('[data-editor-status]');
+        if (status) {
+          status.textContent = `Saved to GitHub (${result.branch}).`;
+          status.classList.remove('hidden');
+        }
+      } catch (error) {
+        githubSaveError.textContent = error instanceof Error ? error.message : 'Unable to save to GitHub.';
+        githubSaveError.hidden = false;
+        githubSaveError.classList.remove('hidden');
+      } finally {
+        githubSaveToken.value = '';
+        githubSaveSubmit.disabled = false;
+        githubSaveSubmit.textContent = 'Save';
+      }
+    });
 
     const startTextEditing = () => {
       if (textEditorToolbar) return;
@@ -1524,13 +1650,16 @@
       textEditorToolbar.setAttribute('aria-label', 'Website text editor');
       textEditorToolbar.innerHTML = `
         <h2 class="font-mono text-sm font-semibold text-cadAmber">Edit website text</h2>
-        <p class="mt-2 text-xs leading-relaxed text-slate-300">Click any outlined text to edit it. Download the updated index.html, replace the repository file with it on GitHub, and commit to publish your changes.</p>
+        <p class="mt-2 text-xs leading-relaxed text-slate-300">Click any outlined text to edit it, then save your changes to the repository's default branch or download the updated HTML.</p>
+        <p data-editor-status hidden class="mt-2 hidden text-xs text-cadCyan" role="status" aria-live="polite"></p>
         <div class="mt-4 flex flex-wrap gap-2">
-          <button type="button" data-editor-action="download" class="rounded bg-cadAmber px-3 py-2 font-mono text-xs font-semibold text-board hover:bg-yellow-300">Confirm &amp; download</button>
+          <button type="button" data-editor-action="save" class="rounded bg-cadAmber px-3 py-2 font-mono text-xs font-semibold text-board hover:bg-yellow-300">Save to GitHub</button>
+          <button type="button" data-editor-action="download" class="rounded border border-gridLine px-3 py-2 font-mono text-xs text-slate-200 hover:border-cadCyan">Download HTML</button>
           <button type="button" data-editor-action="cancel" class="rounded border border-gridLine px-3 py-2 font-mono text-xs text-slate-200 hover:border-cadCyan">Cancel</button>
         </div>`;
       textEditorToolbar.addEventListener('click', event => {
         const action = event.target.closest('[data-editor-action]')?.dataset.editorAction;
+        if (action === 'save') setGitHubSaveDialogOpen(true);
         if (action === 'download') downloadEditedPage();
         if (action === 'cancel') finishTextEditing();
       });
