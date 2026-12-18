@@ -20,12 +20,12 @@
       theme: {
         extend: {
           colors: {
-            board: '#101722',
-            panel: '#151f2c',
-            panelLight: '#1c2938',
-            gridLine: '#2a3746',
-            cadCyan: '#83c9bd',
-            cadAmber: '#e7b77c',
+            board: '#100b1a',
+            panel: '#191426',
+            panelLight: '#251d35',
+            gridLine: '#3b2d53',
+            cadCyan: '#c084fc',
+            cadAmber: '#fde047',
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
@@ -38,31 +38,60 @@
 
   <style>
     body {
-      background-color: #101722;
+      background-color: #100b1a;
       color: #e2e8f0;
       font-family: 'Inter', system-ui, sans-serif;
-      background-image: radial-gradient(ellipse at 82% 0%, rgba(131, 201, 189, 0.08), transparent 34rem);
+      background-image:
+        radial-gradient(ellipse at 82% 0%, rgba(192, 132, 252, 0.16), transparent 34rem),
+        radial-gradient(ellipse at 5% 48%, rgba(253, 224, 71, 0.045), transparent 30rem);
     }
 
     .cad-panel {
-      background: linear-gradient(145deg, rgba(28, 41, 56, 0.92), rgba(21, 31, 44, 0.96));
-      border: 1px solid #2a3746;
+      background: linear-gradient(145deg, rgba(37, 29, 53, 0.96), rgba(25, 20, 38, 0.98));
+      border: 1px solid #3b2d53;
       border-radius: 1rem;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
       transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
     }
 
     .cad-panel:hover {
       transform: translateY(-2px);
-      border-color: #3b5062;
-      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.2);
+      border-color: #8b5cf6;
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.32), 0 0 28px rgba(192, 132, 252, 0.1);
     }
 
     .cad-panel-amber {
-      background: linear-gradient(145deg, rgba(40, 43, 48, 0.96), rgba(24, 31, 41, 0.98));
-      border: 1px solid rgba(231, 183, 124, 0.38);
+      background: linear-gradient(145deg, rgba(48, 38, 27, 0.96), rgba(25, 20, 38, 0.98));
+      border: 1px solid rgba(253, 224, 71, 0.52);
       border-radius: 1rem;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24), 0 0 32px rgba(253, 224, 71, 0.055);
+    }
+
+    .image-fallback {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(192, 132, 252, 0.12), transparent 68%),
+        #151020;
+    }
+
+    .image-fallback span:first-child {
+      color: #fde047;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .image-fallback span:last-child {
+      color: #c4b5fd;
+    }
+
+    body.motion-ready .reveal {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition: opacity 650ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    body.motion-ready .reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
 
     /* Subtle fade-in for Case Study tabs */
@@ -79,6 +108,11 @@
         scroll-behavior: auto !important;
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+      }
+
+      body.motion-ready .reveal {
+        opacity: 1;
+        transform: none;
       }
     }
 
@@ -231,7 +265,7 @@
             <div class="flex flex-wrap items-center gap-4">
               <a
                 href="#case-study"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded bg-cadAmber text-board font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-amber-400 transition-colors"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded bg-cadAmber text-board font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-yellow-300 transition-colors"
               >
                 <span>View Featured Case Study</span>
                 <span aria-hidden="true">→</span>
@@ -261,18 +295,18 @@
                   <svg viewBox="0 0 320 320" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAD Avatar Fallback for Ben Simon">
                     <defs>
                       <pattern id="avGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(131,201,189,0.08)" stroke-width="0.8" />
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(192,132,252,0.1)" stroke-width="0.8" />
                       </pattern>
                     </defs>
                     <rect width="320" height="320" fill="url(#avGrid)" />
-                    <circle cx="160" cy="148" r="102" fill="none" stroke="#2a3746" stroke-width="1" stroke-dasharray="4 4" />
-                    <circle cx="160" cy="148" r="76" fill="none" stroke="rgba(131,201,189,0.22)" stroke-width="1" />
-                    <line x1="160" y1="24" x2="160" y2="276" stroke="rgba(131,201,189,0.18)" stroke-width="0.8" />
-                    <line x1="34" y1="148" x2="286" y2="148" stroke="rgba(131,201,189,0.18)" stroke-width="0.8" />
-                    <circle cx="160" cy="122" r="36" fill="#151f2c" stroke="#83c9bd" stroke-width="1.8" />
-                    <path d="M88 262 C88 205, 118 176, 160 176 C202 176, 232 205, 232 262" fill="#151f2c" stroke="#83c9bd" stroke-width="1.8" />
-                    <text x="18" y="24" fill="#83c9bd" font-family="JetBrains Mono, monospace" font-size="8.5">BEN SIMON</text>
-                    <text x="242" y="24" fill="#e7b77c" font-family="JetBrains Mono, monospace" font-size="8.5">AVHS</text>
+                    <circle cx="160" cy="148" r="102" fill="none" stroke="#3b2d53" stroke-width="1" stroke-dasharray="4 4" />
+                    <circle cx="160" cy="148" r="76" fill="none" stroke="rgba(192,132,252,0.26)" stroke-width="1" />
+                    <line x1="160" y1="24" x2="160" y2="276" stroke="rgba(192,132,252,0.2)" stroke-width="0.8" />
+                    <line x1="34" y1="148" x2="286" y2="148" stroke="rgba(192,132,252,0.2)" stroke-width="0.8" />
+                    <circle cx="160" cy="122" r="36" fill="#191426" stroke="#c084fc" stroke-width="1.8" />
+                    <path d="M88 262 C88 205, 118 176, 160 176 C202 176, 232 205, 232 262" fill="#191426" stroke="#c084fc" stroke-width="1.8" />
+                    <text x="18" y="24" fill="#c084fc" font-family="JetBrains Mono, monospace" font-size="8.5">BEN SIMON</text>
+                    <text x="242" y="24" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="8.5">AVHS</text>
                     <text x="160" y="298" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">ENGINEERING PORTFOLIO</text>
                   </svg>
                 </div>
@@ -305,7 +339,7 @@
           <button
             type="button"
             onclick="window.print()"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-cadCyan text-board font-mono text-xs font-semibold uppercase tracking-wider hover:bg-cyan-300 transition-colors"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-cadCyan text-board font-mono text-xs font-semibold uppercase tracking-wider hover:bg-purple-300 transition-colors"
           >
             <span>Download / Print Resume PDF</span>
           </button>
@@ -1188,10 +1222,36 @@
     mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
 
     document.querySelectorAll('figure img:not([src="images/avatar.jpg"])').forEach(image => {
-      const removeUnavailableImage = () => image.closest('figure')?.remove();
-      if (image.complete && !image.naturalWidth) removeUnavailableImage();
-      else image.addEventListener('error', removeUnavailableImage, { once: true });
+      const showImageGuide = () => {
+        const placeholder = image.nextElementSibling;
+        if (!placeholder) return;
+        placeholder.classList.add('image-fallback');
+        const label = placeholder.querySelector('span');
+        if (label) label.textContent = 'ADD IMAGE';
+      };
+      image.addEventListener('error', showImageGuide, { once: true });
+      if (image.complete && !image.naturalWidth) showImageGuide();
     });
+
+    const revealTargets = document.querySelectorAll('main > section, #projects article, #case-study .cs-pane, #goals .cad-panel');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.12 });
+
+      revealTargets.forEach((element, index) => {
+        element.classList.add('reveal');
+        if (element.matches('#projects article')) {
+          element.style.transitionDelay = `${(index % 3) * 90}ms`;
+        }
+        revealObserver.observe(element);
+      });
+      document.body.classList.add('motion-ready');
+    }
 
     // Copy School Email (Replace with your actual school email)
     const copyBtn = document.getElementById('copy-email-btn');
@@ -1240,24 +1300,24 @@
         title: 'Lift Time (seconds) — Lower is Faster',
         max: 70,
         unit: 's',
-        color: '#83c9bd',
-        fill: 'rgba(131, 201, 189, 0.28)',
+        color: '#c084fc',
+        fill: 'rgba(192, 132, 252, 0.28)',
         values: [63.628, 54.955, 3.036, 3.132],
       },
       efficiency: {
         title: 'Mechanical Efficiency (%) — Higher is Better',
         max: 80,
         unit: '%',
-        color: '#e7b77c',
-        fill: 'rgba(231, 183, 124, 0.28)',
+        color: '#fde047',
+        fill: 'rgba(253, 224, 71, 0.28)',
         values: [18.8, 17.0, 55.8, 71.5],
       },
       energy: {
         title: 'Input Energy (Joules) — Lower is Better',
         max: 9,
         unit: ' J',
-        color: '#83c9bd',
-        fill: 'rgba(131, 201, 189, 0.28)',
+        color: '#c084fc',
+        fill: 'rgba(192, 132, 252, 0.28)',
         values: [2.4815, 8.2212, 0.8343, 1.9544],
       },
     };
@@ -1293,7 +1353,7 @@
       for (let i = 0; i <= 4; i++) {
         const val = (m.max / 4) * (4 - i);
         const y = pad.top + (plotH / 4) * i;
-        ctx.strokeStyle = '#2a3746';
+        ctx.strokeStyle = '#3b2d53';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
