@@ -191,6 +191,18 @@
       outline-offset: 6px;
     }
 
+    body.text-editing [data-site-text-editable="true"] {
+      outline: 1px dashed rgba(253, 224, 71, 0.55);
+      outline-offset: 3px;
+      border-radius: 2px;
+      cursor: text;
+    }
+
+    body.text-editing [data-site-text-editable="true"]:focus {
+      outline: 2px solid #fde047;
+      background-color: rgba(253, 224, 71, 0.06);
+    }
+
     @media (hover: hover) and (pointer: fine) {
       #projects article h3 + p {
         max-height: 0;
@@ -1180,10 +1192,10 @@
           <div class="font-mono text-xs uppercase tracking-widest text-cadCyan mb-2">
             Section 05 // Looking Ahead
           </div>
-          <h2 id="goals-editor-trigger" class="text-3xl sm:text-4xl font-bold text-white tracking-tight" tabindex="0" title="Triple-click or press Enter to edit this page on GitHub" aria-describedby="goals-editor-hint">
+          <h2 id="goals-editor-trigger" class="text-3xl sm:text-4xl font-bold text-white tracking-tight" tabindex="0" title="Triple-click or press Enter to edit this page" aria-describedby="goals-editor-hint">
             Engineering Goals
           </h2>
-          <span id="goals-editor-hint" class="sr-only">Triple-click this heading or focus it and press Enter to open the page editor on GitHub. Sign in with an account that can edit this repository.</span>
+          <span id="goals-editor-hint" class="sr-only">Triple-click this heading or focus it and press Enter to edit the website text. Download the updated HTML and commit it to publish your changes.</span>
         </div>
 
         <!-- 3 Curious Engineering Fields -->
@@ -1397,18 +1409,90 @@
     });
 
     const goalsEditorTrigger = document.getElementById('goals-editor-trigger');
-    const openPageEditor = () => {
-      window.location.assign('https://github.com/benTsimon/BenSimon/edit/main/index.html');
+    let textEditorToolbar;
+
+    const finishTextEditing = () => {
+      document.body.classList.remove('text-editing');
+      document.querySelectorAll('[data-site-text-editable="true"]').forEach(element => {
+        element.removeAttribute('contenteditable');
+        element.removeAttribute('data-site-text-editable');
+        element.removeAttribute('spellcheck');
+      });
+      textEditorToolbar?.remove();
+      textEditorToolbar = null;
     };
+
+    const downloadEditedPage = () => {
+      const exportedPage = document.documentElement.cloneNode(true);
+      exportedPage.querySelector('body').classList.remove('text-editing');
+      exportedPage.querySelectorAll('[data-site-text-editable="true"]').forEach(element => {
+        element.removeAttribute('contenteditable');
+        element.removeAttribute('data-site-text-editable');
+        element.removeAttribute('spellcheck');
+      });
+      exportedPage.querySelector('#goals-editor-toolbar')?.remove();
+
+      const html = `<!DOCTYPE html>\n${exportedPage.outerHTML}`;
+      const file = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(file);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = downloadUrl;
+      downloadLink.download = 'index.html';
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      finishTextEditing();
+    };
+
+    const startTextEditing = () => {
+      if (textEditorToolbar) return;
+
+      const textBlockSelector = 'h1, h2, h3, h4, h5, h6, p, li, figcaption, td, th, dt, dd, a, button, span, div.font-mono';
+      const textBlocks = document.querySelectorAll(`header ${textBlockSelector}, main ${textBlockSelector}, footer ${textBlockSelector}`);
+      textBlocks.forEach(element => {
+        if (!element.textContent.trim() || element.closest('#trail-runner, #toast, #goals-editor-toolbar, svg')) return;
+        if (element.parentElement?.closest(textBlockSelector)) return;
+        element.setAttribute('contenteditable', 'true');
+        element.setAttribute('data-site-text-editable', 'true');
+        element.setAttribute('spellcheck', 'true');
+      });
+
+      textEditorToolbar = document.createElement('aside');
+      textEditorToolbar.id = 'goals-editor-toolbar';
+      textEditorToolbar.className = 'fixed bottom-4 right-4 z-[60] w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-cadAmber/60 bg-panel p-4 text-white shadow-2xl shadow-black/50';
+      textEditorToolbar.setAttribute('role', 'region');
+      textEditorToolbar.setAttribute('aria-label', 'Website text editor');
+      textEditorToolbar.innerHTML = `
+        <h2 class="font-mono text-sm font-semibold text-cadAmber">Edit website text</h2>
+        <p class="mt-2 text-xs leading-relaxed text-slate-300">Click any outlined text to edit it. Download the updated index.html, replace the repository file with it on GitHub, and commit to publish your changes.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" data-editor-action="download" class="rounded bg-cadAmber px-3 py-2 font-mono text-xs font-semibold text-board hover:bg-yellow-300">Confirm &amp; download</button>
+          <button type="button" data-editor-action="cancel" class="rounded border border-gridLine px-3 py-2 font-mono text-xs text-slate-200 hover:border-cadCyan">Cancel</button>
+        </div>`;
+      textEditorToolbar.addEventListener('click', event => {
+        const action = event.target.closest('[data-editor-action]')?.dataset.editorAction;
+        if (action === 'download') downloadEditedPage();
+        if (action === 'cancel') finishTextEditing();
+      });
+      document.body.appendChild(textEditorToolbar);
+      document.body.classList.add('text-editing');
+    };
+
     goalsEditorTrigger.addEventListener('click', event => {
-      if (event.detail === 3) openPageEditor();
+      if (event.detail === 3) startTextEditing();
     });
     goalsEditorTrigger.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        openPageEditor();
+        startTextEditing();
       }
     });
+    document.addEventListener('click', event => {
+      if (!document.body.classList.contains('text-editing')) return;
+      if (event.target.closest('#goals-editor-toolbar')) return;
+      if (event.target.closest('a, button')) event.preventDefault();
+    }, true);
 
     // Copy School Email (Replace with your actual school email)
     const copyBtn = document.getElementById('copy-email-btn');
