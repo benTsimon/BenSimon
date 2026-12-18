@@ -169,20 +169,36 @@
     }
 
     .runner-sprite {
-      transform-box: fill-box;
-      transform-origin: center;
+      shape-rendering: crispEdges;
     }
 
     #trail-runner.runner-running .runner-sprite {
-      animation: summit-run 1.35s cubic-bezier(0.25, 0.7, 0.25, 1) both;
+      animation: summit-run 2.4s steps(24, end) both;
     }
 
     @keyframes summit-run {
-      0% { transform: translate(0, 0) rotate(0); }
-      20% { transform: translate(16px, -4px) rotate(-8deg); }
-      55% { transform: translate(46px, -13px) rotate(5deg); }
-      80% { transform: translate(68px, -17px) rotate(-5deg); }
-      100% { transform: translate(82px, -14px) rotate(0); }
+      0%, 5% { transform: translate(0, 0); }
+      48%, 52% { transform: translate(45px, -19px); }
+      95%, 100% { transform: translate(83px, 0); }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #projects article h3 + p {
+        max-height: 0;
+        margin-bottom: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateY(0.5rem);
+        transition: max-height 350ms ease, margin-bottom 350ms ease, opacity 250ms ease, transform 350ms ease;
+      }
+
+      #projects article:hover h3 + p,
+      #projects article:focus-within h3 + p {
+        max-height: 20rem;
+        margin-bottom: 1rem;
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Subtle fade-in for Case Study tabs */
@@ -1269,16 +1285,18 @@
     </section>
   </main>
 
-  <button id="trail-runner" type="button" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-cadCyan/50 bg-panel/95 px-3 py-2 text-left text-white shadow-lg shadow-black/30 backdrop-blur transition hover:border-cadAmber hover:shadow-cadAmber/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cadAmber" aria-label="Run the little mountain trail animation">
+  <button id="trail-runner" type="button" class="fixed bottom-4 left-4 z-40 flex items-center gap-2 border border-cadAmber/60 bg-panel/95 px-3 py-2 text-left text-white shadow-lg shadow-black/30 backdrop-blur transition hover:border-cadAmber hover:shadow-cadAmber/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cadAmber" aria-label="Run up and down the mountain">
     <svg viewBox="0 0 120 40" class="h-8 w-24 shrink-0" aria-hidden="true">
-      <path d="M2 34 31 18l16 10L78 7l40 27" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="m75 11 3-4 4 3" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      <g class="runner-sprite" fill="none" stroke="#fde047" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
-        <circle cx="10" cy="12" r="3" fill="#fde047" stroke="none" />
-        <path d="m10 16-2 7 5 3m-4-9 5 3 4-2m-7 5-5 5m7-3 5 4" />
+      <path d="M2 34h8v-4h8v-4h8v-4h8v-4h8v-4h8v-4h8v4h8v4h8v4h8v4h8v4h8v4h10" fill="none" stroke="#c084fc" stroke-width="2" />
+      <g class="runner-sprite" fill="#fde047">
+        <rect x="3" y="21" width="4" height="4" />
+        <rect x="2" y="26" width="5" height="5" />
+        <rect x="7" y="26" width="4" height="2" />
+        <rect x="0" y="30" width="3" height="4" />
+        <rect x="5" y="30" width="3" height="4" />
       </g>
     </svg>
-    <span class="font-mono text-[10px] leading-tight"><span class="block text-cadAmber">EASTER EGG</span><span class="runner-action">Run the ridge</span></span>
+    <span class="font-mono text-[10px] leading-tight"><span class="runner-action">Run up &amp; down</span></span>
   </button>
   <span id="trail-status" class="sr-only" aria-live="polite"></span>
 
@@ -1348,9 +1366,14 @@
     trailRunner.addEventListener('click', () => {
       if (trailRunner.classList.contains('runner-running')) return;
       trailRunner.classList.add('runner-running');
-      trailRunner.querySelector('.runner-action').textContent = 'Summit! Run again';
-      document.getElementById('trail-status').textContent = 'Summit reached. Click again to run the trail again.';
-      window.setTimeout(() => trailRunner.classList.remove('runner-running'), 1400);
+      trailRunner.querySelector('.runner-action').textContent = 'Running...';
+      document.getElementById('trail-status').textContent = 'Running up and down the mountain.';
+    });
+
+    trailRunner.querySelector('.runner-sprite').addEventListener('animationend', () => {
+      trailRunner.classList.remove('runner-running');
+      trailRunner.querySelector('.runner-action').textContent = 'Run again';
+      document.getElementById('trail-status').textContent = 'Mountain run complete. Click to run it again.';
     });
 
     // Copy School Email (Replace with your actual school email)
